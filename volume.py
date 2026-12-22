@@ -13,7 +13,7 @@ KERNEL = ct.CDLL(str(LIB.resolve())).field
 KERNEL.argtypes = [ct.c_uint32] + [ct.c_void_p] * 6 + [ct.c_size_t, ct.c_void_p]
 KERNEL.restype = ct.c_uint32
 NATIVE = ("rebuild", "cache", "direct")
-BACKENDS = (*NATIVE, "roi")
+BACKENDS = (*NATIVE, "roi", "repair")
 X, Y, Z = 88, 48, 36
 R, H = 6, 13
 START = np.array([6, 24, 18])
@@ -44,13 +44,13 @@ def distance(a):
 
 class Geometry:
     def __init__(self, mode):
-        if mode not in METHODS and mode != "roi":
+        if mode not in METHODS and mode not in BACKENDS:
             raise ValueError(mode)
         self.mode = mode
         self.occ = np.zeros((X, Y, Z), bool)
         self.store = (
             np.full((X, Y, Z), R * R, np.uint8)
-            if mode in ("slab", "rebuild", "cache", "roi")
+            if mode in ("slab", "rebuild", "cache", "roi", "repair")
             else None
         )
         self.valid = np.zeros(X, bool)

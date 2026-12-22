@@ -26,6 +26,27 @@ fn transform(src: &[u8], dst: &mut [u8], tmp: &mut [u8]) {
         }
     }
 }
+// For changes in [a,b), outputs outside [a-5,b+5) cannot change.
+// Transform another five rows of inputs on each side, but commit only affected outputs.
+fn repair(src: &[u8], saved: &[u8], dst: &mut [u8], tmp: &mut [u8], scratch: &mut [u8]) {
+    let mut rows = src.chunks_exact(Z).zip(saved.chunks_exact(Z));
+    let first = rows.position(|(a, b)| a != b).expect("changed plane");
+    let after = rows
+        .rev()
+        .position(|(a, b)| a != b)
+        .map_or(first + 1, |k| Y - k);
+    let lo = first.saturating_sub(5);
+    let hi = (after + 5).min(Y);
+    let a = lo.saturating_sub(5);
+    let b = (hi + 5).min(Y);
+    if b - a >= 40 {
+        transform(src, dst, tmp);
+    } else {
+        let n = (b - a) * Z;
+        transform(&src[a * Z..b * Z], &mut scratch[..n], &mut tmp[..n]);
+        dst[lo * Z..hi * Z].copy_from_slice(&scratch[(lo - a) * Z..(hi - a) * Z]);
+    }
+}
 fn direct(bits: &[u64], x: usize, y: usize, z: usize) -> u8 {
     let mut d = CAP;
     for dx in [0i32, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5] {
@@ -102,10 +123,23 @@ pub unsafe extern "C" fn field(
         0..N
     };
     let mut tmp = [0u8; N];
+    let mut scratch = [0u8; N];
     let mut builds = 0;
     for (i, b) in src.chunks_exact(N).enumerate() {
         let saved = &mut old[i * N..(i + 1) * N];
         if mode != 0 && flags[i] != 0 && saved[relevant.clone()] == b[relevant.clone()] {
+            continue;
+        }
+        if mode == 4 && flags[i] != 0 {
+            repair(
+                b,
+                saved,
+                &mut cache[i * N..(i + 1) * N],
+                &mut tmp,
+                &mut scratch,
+            );
+            saved.copy_from_slice(b);
+            builds += 1;
             continue;
         }
         if mode != 0 {
