@@ -1,13 +1,11 @@
 # Geometric computation and feedback
 
-[Control paper (10 pages)](control.pdf) · [Dynamics paper (7 pages)](inference.pdf) · [Reproduction and evidence](SPLIT.md) · [Review response](REVIEW.md) · [Original 26-page archive](manuscript.pdf)
+[Control · 13 pages](control.pdf) · [Inference · 9 pages](inference.pdf) · [Depth sampling note](sampling.pdf) · [Reproduce V34–40](REVISION.md) · [Earlier checks](SPLIT.md) · [Original archive](manuscript.pdf)
 
-两篇独立研究稿。主稿研究几何计算如何产生控制超期，第二篇研究给定运动先验和变速后继续学习的区别。录像来自真实相机，软件决策没有改变相机的视角，尚未完成硬件在环验证。
+本轮把恢复上界用于预先指定的激光扫描任务，记录实际主机调度，并比较三类模型在相同历史之后继续更新的作用。深度采样已独立成文。论文仍为研究稿，未完成嵌入式硬件在环验证。
 
-- **Computation.** The simulated contact ordering reverses with the site of intervention and the write policy. The wall-time prediction failed. In a separate 3D voxel implementation the extra cost of exterior edits did not cause a single late incremental action. See [service protocol](SERVICE.md) and [mixed pairs](volume_results/paired_diagnostics/mixed.csv).
-- **Inference.** Learning beat simple extrapolation in V27, but continuing to fit after a common history did not beat freezing in V33. See [motion protocol](MOTION.md) and [sham-adjusted comparisons](volume_results/motion_prefix/tests.csv).
-
-These are research drafts. The chronological archive below includes failed predictions and earlier research directions. Its original PDF is unchanged.
+- **Control.** With a four-sector observation contract, the predicted recovery bound held in 300 phase schedules from 75 recorded scan windows. The unrestricted baseline did not meet that bound. A separate periodic software loop received all 3,200 responses on time. The rollback branch was never exercised. Replanning tubes are conditional on a supplied delivery mask. [Protocol](PREDICT.md) · [Recovery](volume_results/v34/summary.csv) · [Dispatcher](volume_results/v36/summary.csv) · [Coverage](volume_results/v40/summary.csv).
+- **Inference.** Continued fitting helped a recurrent readout in selected conditions. In continuous pursuit, subtracting the no-change benefit left a positive adjusted lower bound only for the fast condition of this model. No family met all prespecified gains. [Gantry](V35.md) · [Pursuit](V37.md).
 
 ## Archive through V26
 

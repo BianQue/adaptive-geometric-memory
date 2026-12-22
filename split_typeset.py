@@ -5,7 +5,7 @@ from pathlib import Path
 import pymupdf
 import typst
 
-for name in ("control", "inference"):
+for name in ("control", "inference", "sampling"):
     if not Path(name + ".typ").exists():
         continue
     try:

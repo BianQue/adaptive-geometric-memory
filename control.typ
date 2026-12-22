@@ -3,14 +3,14 @@
 #set document(title:title,author:"Research draft")
 #show: body => paper(title,body)
 
-*Abstract.* Two maps can return identical distances yet induce different motion if maintaining one map delays control. We test where that implication holds. In a moving-gate simulation, six scheduled command omissions produced more contact when clustered than spaced (33 vs 16 of 192). Applying the same schedules to remote map edits reversed the ordering (13 vs 31) when late work was committed. Rolling it back reversed the ordering again in a second cohort. A transition rule explains the delivered commands under a transform budget. A variable-service bound distinguishes recoverable delays from permanent loss of delivery. Neither predicts contact. The primary wall-time comparison was inconclusive. In four recorded depth streams a second, incremental voxel implementation incurred extra work from remote edits but missed none of 1,272 recorded intervals in any of three passes. Computational memory can generate a disturbance internally; the measured cost alone did not establish a real-time control penalty.
+*Abstract.* Two maps can return identical distances yet induce different motion if maintaining one map delays control. We test where that implication holds. In a moving-gate simulation, six scheduled command omissions produced more contact when clustered than spaced (33 vs 16 of 192). Applying the same schedules to remote map edits reversed the ordering (13 vs 31) when late work was committed. Rolling it back reversed the ordering again in a second cohort. A transition rule explains the delivered commands under a transform budget. A variable-service bound distinguishes recoverable delays from permanent loss of delivery. Neither predicts contact. The primary wall-time comparison was inconclusive. In four recorded depth streams a second, incremental voxel implementation incurred extra work from remote edits but missed none of 1,272 recorded intervals in any of three passes. A prospective bound held on 75 scan windows under limited admission. Feedback tubes with a fixed loss mask enclosed the recorded states but rarely certified small deviations. In a separate 20 ms host loop all 3,200 replies arrived on time. We identify how a disturbance can arise, without establishing a field incidence or hardware benefit.
 
 #image("volume_results/schedule_reversal.svg",width:98%)
 #caption[*Figure 1. Direction of the contact contrast.* Positive means more contact with clustering. Each segment is a paired 95% interval. V7 and V11 use different layouts. All four rows charge transforms or impose omissions directly; none measures processor deadlines.]
 
 = Where the disturbance enters
 
-What produces a run of missed commands? Analyses of consecutive misses and recovery [1, 2] characterize the response to constrained loss sequences. Feedback scheduling already changes sampling periods using execution times and workload [3]. We ask a narrower question. Holding the current geometric answer fixed, how does a write made on a late tick change which future commands arrive? This question matters when a robot moves while its map is being updated.
+What produces a run of missed commands? Analyses of consecutive misses and recovery [1, 2] characterize the response to constrained loss sequences. Feedback scheduling already changes sampling periods using execution times and workload [3]. DMAC [11] uses the probability of miss subsequences to design a controller. We ask a narrower question. Holding the current geometric answer fixed, how does a write made on a late tick change which future commands arrive? This question matters when a robot moves while its map is being updated.
 
 Incremental mapping systems such as Voxblox, FIESTA and nvblox [4–6] address mapping cost. We do not compare their performance. We instead intervene on the memory that records completed work, check the resulting delivery sequence, and replay that sequence with a different backend. The experiments identify a mechanism in one simulator, and test two points at which it can disappear in recorded scenes.
 
@@ -97,7 +97,28 @@ Committing only in-budget work gives $c_i=b_i$ on a miss; atomic rollback gives 
 
 A necessary condition to miss through index $j$ is $b_j + sum_(i<j) (s_i-a_i)<U_0$. If $b_j>=b_min$ and every surviving prefix satisfies $sum_(i<j)(s_i-a_i)>=delta j-sigma$, with $delta>0$, misses are at most $max(0,ceil((U_0-b_min+sigma)/delta))$. The condition can be verified on reachable states rather than independent arrivals. For example, under a held command, if map motion and edits add at most $a$ per tick except for a total burst of $sigma$, and each miss commits at least $s>a$, then $delta=s-a$. Constant $W=23,b_min=s=4,a=3,sigma=0$ gives 19. A mean difference estimated after termination does not certify any prefix. The exhaustive check concerns the scalar upper path. A second check read 143,309 boundaries in V12–15 and verified the recorded capacity and residual accounting of partial policies. Reconstructing net arrivals from those traces is a diagnostic, not a prospective estimate.
 
-For a stochastic version define $X_i=A_i-c_i$ along surviving misses. If, conditional on the history including the current miss, $E[exp(theta X_i)]<=exp(-eta)$ uniformly over histories for some fixed $theta,eta>0$, then $Pr(N>j)<=min(1,exp(theta(U_0-b_min)-eta j))$ for the initial run $N$. Iterate conditional expectations with the survival indicator, then use the strict backlog inequality and Markov’s bound. We do not estimate this assumption from the movies. The argument uses standard service-envelope reasoning [9]; its role here is to specify what must be measured at the map boundary.
+For a stochastic version define $X_i=A_i-c_i$ along surviving misses. If, conditional on the history including the current miss, $E[exp(theta X_i)]<=exp(-eta)$ uniformly over histories for some fixed $theta,eta>0$, then $Pr(N>j)<=min(1,exp(theta(U_0-b_min)-eta j))$ for the initial run $N$. Iterate conditional expectations with the survival indicator, then use the strict backlog inequality and Markov’s bound. A positive exponential moment estimate on a pooled trace cannot establish a uniform conditional bound. In an engineered system one could instead enumerate a finite workload automaton, upper-bound the conditional moment in every reachable state using its specified transition law and take the worst value. We have no such law for the movies. The argument uses standard service-envelope reasoning [9]; its role here is to specify what must be measured at the map boundary.
+
+#pagebreak()
+= Predicting recovery before reading test scans
+
+Can the bound predict delivery in a different map? V34 specified a service schedule and an observation contract before reading the test scans. We used the fr079, Intel and MIT test splits distributed with IR-MCL [12]. Earlier work used training scans at these sites. No test range vector duplicated a training vector at its site. We formed consecutive disjoint windows of 16 scans, discarding only incomplete tails (15, 6 and 2 scans). All 75 windows start cold. They are not 75 independent environments.
+
+== A contract that can be checked at the input
+
+Split the ordered beams into 32 consecutive sectors. In each sector retain the nearest positive return under 8 m in 5 cm bins, with a distinct missing or far code. A build tabulates the squared distance from each of 161 radial bins to this obstacle, capped at 25. An absent obstacle gives the cap everywhere. A valid sector must match its admitted bin. The first observation fills every input while the computed profiles remain cold. Then four consecutive sectors are replaced per tick, sweeping forward or backward according to window parity. This limits arrivals to four. A complete map answers for the admitted observation, not necessarily the latest scan. Stale unobserved sectors are the price of the contract.
+
+On each miss the builder commits the first $b_i$ dirty sectors. Rotate the schedule $(6,9,7,10)$ through its four phases. From a cold demand of 32, the predicted first delivery index, counting the initial query as zero, is no later than
+$ j^* = min {j : sum_(i=0)^j b_i >= 32+4j}. $
+This gives 7, 6, 7 and 6, versus 13 using only minimum service. Even without arrivals the first possible index is 3. We locked zero violations and a median excess of at most two ticks at each site, pooling phases uniformly within each site. A separate set-based replay checked invalidation and committed work. Every delivered profile was checked directly against its obstacle.
+
+#data(([Site],[Windows],[Schedules],[First, median / max],[Median excess],[Unrestricted censored]),
+[fr079],[59],[236],[4 / 7],[2],[230 / 236],
+[Intel],[11],[44],[6 / 7],[1],[44 / 44],
+[MIT],[5],[20],[6 / 7],[0],[20 / 20])
+#caption[*Table 3a. A prospective recovery bound.* Each window supplies four paired phases. The last column counts full-scan schedules without delivery by index 15. Those trials are right censored, not measured 16-tick recovery times.]
+
+All 300 scheduled cases met the bound. Constant service of eight gave a maximum of six ticks at each site. Reversing repair order also met the variable bound. With full scans every schedule exceeded the four-arrival contract on at least one boundary and all exceeded the original prediction. Atomic rollback cannot build a cold map of 32 sectors at these budgets. That control follows from the design. The nontrivial observation is the amount of slack in an enforceable bound. We have not established a distributional law for unrestricted arrivals.
 
 #pagebreak()
 = What recovery does and does not control
@@ -121,7 +142,29 @@ The reference has no contacts and never recomputes its plan at the displaced pos
 
 == Why a camera invalidates the constant-arrival premise
 
-With constant edit tag, the map can acquire at most three additional dirty planes per boundary from motion and gate updates. A camera can change visible cells on more planes at once. We tested this directly by counting current demand minus preceding residual work. This net increase is a lower bound on new work when previous items may vanish. If it exceeds three, the premise fails; a smaller value cannot prove the premise. The next comparison varies the observation process rather than the service rule.
+With constant edit tag, the map can acquire at most three additional dirty planes per boundary from motion and gate updates. A camera can change visible cells on more planes at once. We tested this directly by counting current demand minus preceding residual work. This net increase is a lower bound on new work when previous items may vanish. If it exceeds three, the premise fails; a smaller value cannot prove the premise. We test the service assumption directly in a camera and separately impose a verifiable input envelope on laser scans.
+
+#pagebreak()
+= Feedback against a replanning reference
+
+The free input comparison isolates a mechanism. Can a similar bound compare two controllers that both replan? In a retrospective analysis of the V11 full-validation traces (V38–40), use the intact trajectory of each layout as the reference. Its controller acts on its own positions. For the perturbed controller fix the recorded delivery mask, not the proposals. Start with the same velocity and any initial position within 1 mm on each axis of the nominal start. The uncertain controller replans at its own rounded pose on delivered ticks and holds its preceding action otherwise. We stop comparison before either archived contact or terminal truncation. For another starting point the statement only covers its contact-free prefix, within the map domain.
+
+== Reachable decisions
+
+Write $a=rho^10$ and $g=0.05(1-a)$. A free tick maps $(x,v)$ to
+$ (x+g v+(0.1-g)u, quad a v+(1-a)u). $
+All coefficients are nonnegative. Enclose positions, velocities and held commands componentwise. At delivery take all rounded cells whose rounding regions meet the position box, including both cells at ties. Evaluating the planner on this set bounds the next command. If it contains more than 64 cells or leaves the map, use the full command range. An ambiguity-only comparator uses the full range whenever two cells are possible. Applying the affine map to extrema encloses every free successor by induction. The largest possible componentwise displacement from the nominal position is an upper bound for the current tick, not a bound on later contact probability.
+
+A tighter construction retains separate histories. Given a fixed sequence of commands, $x_t$ is a translation of the initial offset and $v_t$ is fixed. Intersect the offset box with each rounded cell translated back to the start. Keep its command and propagate the translation. If all feasible cells give the same command, no split is needed because the union of their intersections covers the incoming box. This last rule does not merge unrelated histories. Beyond 128 histories or outside the map we revert to the interval result. We include ties and small numerical padding; these are floating-point checks, not machine-certified interval arithmetic.
+
+#data(([Edits / writes],[Exposed ticks],[Actually close],[Ambiguity],[Cell box],[Split],[Skip equal]),
+[Cluster / keep],[4,705],[4,666],[44],[183],[256],[1,033],
+[Cluster / rollback],[2,139],[1,089],[69],[101],[191],[289],
+[Spaced / keep],[7,011],[5,712],[59],[426],[731],[1,513],
+[Spaced / rollback],[7,297],[7,259],[47],[499],[897],[1,973])
+#caption[*Table 3b. Ticks within 10 cm in infinity norm.* Count from the first miss on each common prefix. Actually close uses the recorded start; the four right columns require an upper bound for the uncertain start. Ticks are not replicates.]
+
+The centre trajectories passed containment checks. In clustered commit, skipping identical commands increased coverage from 183 to 1,033 of 4,666 close ticks. Neither split rule certified half of the close ticks in both clustered arms. Long-horizon usefulness remains limited by distinct action histories and the fallback. Fixing the mask leaves a further problem open: an altered path can itself generate a different workload.
 
 #pagebreak()
 = Two attempts to transfer the mechanism
@@ -189,6 +232,26 @@ Of 1,272 transitions per pass, 449 changed both the local cube and exterior. Of 
 Neither incremental arm missed once. Minimum slack was 4.799 ms on mixed calls and 3.728 ms overall. The primary failed on all recordings. Local rebuild also met every interval. Dense rebuild missed seven times in 3,816 calls, changing three steps; this comparison changes the algorithm. Summed squared tracking error was 351,100 cell² per pass for incremental and local, versus 351,104, 351,505 and 351,505 for dense. No probe ended a tick blocked. All arms met 33.333333 ms. Extra work survived the change of map implementation; a delivery effect did not.
 
 #pagebreak()
+= Dispatch on a running host
+
+V36 replaced retrospective thresholding with an actual periodic producer, FIFO worker process and software actuator on Windows. It asked whether work completed too late to affect the current motion would distinguish commit from rollback. A 2 cm grid and a limit of 1 m/s per axis imply one cell per 20 ms. We set the period and relative deadline to 20 ms before timing. This is a simulation design choice independent of measured runtimes, not an external device specification.
+
+== Release, receipt and motion
+
+At each nominal release the main process sends the current position and absolute deadline. The worker uses that position to clip a view of a 256 × 256 map of moving rectangles, static corners and walls. It computes squared clearance capped at 256 at a 7 × 7 neighbourhood. The probe minimizes squared distance to a target over neighbours with squared clearance at least four, including stay. Ties prefer clearance then index. It stays if none is eligible. The target changes halfway through the trial. Its next pose affects the next observation. A separate receiver timestamps the reply. At the nominal cutoff the actuator accepts only a reply timestamped by that deadline; otherwise it repeats the last velocity. We log actual wake time separately. The plant advances one simulation step even on late wake-up. This is neither continuous hardware actuation nor a hard real-time guarantee.
+
+The worker either retains every completed map or rolls back if the worker finish timestamp exceeds the deadline. That timestamp precedes sending; a reply can be late in transit even if its map committed. Map tiles have 64 × 64 cores and 16-pixel halos. Additional controls rebuild all tiles or only the exact query crop. The worker includes observation generation, map work, choice and a field digest. We replayed positions, commands and cache writes and checked every queried value against explicit nearest occupied pixels. No synthetic background workload or shorter quota was introduced.
+
+#data(([Method],[Median (ms)],[Range (ms)],[Worst call (ms)],[Late],[Lost steps]),
+[Commit],[3.18],[3.02–5.20],[10.51],[0],[0],
+[Rollback],[3.39],[3.10–6.08],[8.61],[0],[0],
+[Local rebuild],[0.95],[0.82–1.00],[2.16],[0],[0],
+[Dense rebuild],[3.50],[3.03–4.82],[8.73],[0],[0])
+#caption[*Table 7. Nominal release to receiver timestamp.* Median and range of ten 80-tick trial medians per method. Five layouts each ran twice with randomized order. Worst call is across all 800 replies per method.]
+
+All replies arrived before their deadline. The sampled actuator nevertheless woke up to 1.286 ms after the cutoff. We observed no worker rollback, so the paired lost-step criterion failed for lack of exposure. Commit and rollback each built 12,206 tiles versus 12,800 for dense. These data cannot rank the transaction rules under overload. Absolute releases, dispatch jitter and transport are observed here; the host scheduler's actual preemption events and physical actuator timing are not. Host utilization ranged from 9.3% to 40.7% across instrumented blocks. Other research processes were not isolated. The experiment supplies no measured bound on future latency.
+
+#pagebreak()
 = Scope, inference and reproducibility
 
 == What the comparisons identify
@@ -199,9 +262,9 @@ The distinction from earlier work [1–6, 9] is an explicit, checkable map from 
 
 == Analysis record
 
-We used 10,000 paired layout resamples for percentile intervals. V7 used 192 layouts, V8, V14 and V15 used 64 each, and V11–13 used 128 each. Disjoint seeds share a generator. Later protocols were specified sequentially after earlier results, with no correction across the sequence. Host passes repeat inputs; intervals do not cover machine variability. Local commits are not external preregistrations. The motivating timing studies failed joint or transfer tests (V1–4); V5 isolated locality and V6 failed its direction. V9 did not beat repair; projected changes were already inside the tested envelope. V10 was exploratory. All results remain in the accompanying archive. The service generalization, displacement analysis and exact stencil diagnostics are retrospective.
+We used 10,000 paired layout resamples for percentile intervals. V7 used 192 layouts, V8, V14 and V15 used 64 each, and V11–13 used 128 each. Disjoint seeds share a generator. Later protocols were specified sequentially after earlier results, with no correction across the sequence. Host passes repeat inputs; intervals do not cover machine variability. The V34 scan test and V36 dispatch rules were locked locally. Local commits are not external preregistrations. The motivating timing studies failed joint or transfer tests (V1–4); V5 isolated locality and V6 failed its direction. V9 did not beat repair; projected changes were already inside the tested envelope. V10 was exploratory. All results remain in the accompanying archive. The service generalization, displacement analysis and exact stencil diagnostics are retrospective.
 
-The supplement contains raw timing rows and manifests, protocols, executable checks and a separate inference study. Input movies are obtained from their providers. Independent automated checks are not human replication. A decisive extension would log releases, queueing, preemption, actual sensor motion and actuation on an embedded target under independently justified deadlines. Authorship and external replication remain open.
+The supplement contains raw timing rows and manifests, protocols, executable checks and a separate inference study. Input movies are obtained from their providers. Independent automated checks are not human replication. An embedded follow-up needs actual task releases, preemption events, sensor motion and actuation under independently justified deadlines. Authorship and external replication remain open.
 
 == References
 #set text(size:8.55pt)
@@ -215,3 +278,5 @@ The supplement contains raw timing rows and manifests, protocols, executable che
 #ref(8)[Felzenszwalb P. F., Huttenlocher D. P. Distance transforms of sampled functions. Theory of Computing 8, 415–428 (2012).]
 #ref(9)[Le Boudec J.-Y., Thiran P. Network Calculus: A Theory of Deterministic Queuing Systems for the Internet. Springer (2001). doi:10.1007/3-540-45318-0.]
 #ref(10)[Sturm J. et al. A benchmark for the evaluation of RGB-D SLAM systems. IROS (2012). doi:10.1109/IROS.2012.6385773.]
+#ref(11)[Pazzaglia P. et al. DMAC: Deadline-Miss-Aware Control. ECRTS (2019). doi:10.4230/LIPIcs.ECRTS.2019.1.]
+#ref(12)[Kuang H. et al. IR-MCL: Implicit Representation-Based Online Global Localization. IEEE Robotics and Automation Letters (2023).]

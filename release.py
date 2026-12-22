@@ -23,6 +23,7 @@ def package():
     ]
     sources.extend([Path("volume.rs"), Path("occupancy.rs"), Path("voxel_delta.rs")])
     sources += [p for p in Path("volume_results").rglob("*") if p.suffix in {".csv", ".json", ".gz", ".svg", ".txt"}]
+    sources.append(Path("volume_results/v37/steps.npz"))
     bundle = Path("geometric-memory.zip")
     with ZipFile(bundle, "w", compression=ZIP_DEFLATED) as zipfile:
         for p in sorted(sources):

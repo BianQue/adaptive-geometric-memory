@@ -1,3 +1,5 @@
+> This record describes the first split at `30f66c5`. See [the current revision](REVISION.md) for V34–40, the revised PDFs and the detached depth sampling note.
+
 # Reproducing the two manuscripts
 
 The [control study](control.typ) and [motion study](inference.typ) share a typesetting file, not an experimental endpoint. The [V1–26 manuscript](manuscript.pdf) is preserved under SHA-256 `b89f12e6ee97deb0b93ce73899579c4caf32322c18360c02c99f7160693824c3`. Earlier protocols and reproduction commands remain in [VOLUME.md](VOLUME.md). No raw camera images are shipped. All revisions here use local protocol commits, not third-party preregistration. See the [decision log](decisions.tsv).
