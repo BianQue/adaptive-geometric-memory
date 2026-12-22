@@ -13,6 +13,7 @@ KERNEL = ct.CDLL(str(LIB.resolve())).field
 KERNEL.argtypes = [ct.c_uint32] + [ct.c_void_p] * 6 + [ct.c_size_t, ct.c_void_p]
 KERNEL.restype = ct.c_uint32
 NATIVE = ("rebuild", "cache", "direct")
+BACKENDS = (*NATIVE, "roi")
 X, Y, Z = 88, 48, 36
 R, H = 6, 13
 START = np.array([6, 24, 18])
@@ -43,18 +44,18 @@ def distance(a):
 
 class Geometry:
     def __init__(self, mode):
-        if mode not in METHODS:
+        if mode not in METHODS and mode != "roi":
             raise ValueError(mode)
         self.mode = mode
         self.occ = np.zeros((X, Y, Z), bool)
         self.store = (
             np.full((X, Y, Z), R * R, np.uint8)
-            if mode in ("slab", "rebuild", "cache")
+            if mode in ("slab", "rebuild", "cache", "roi")
             else None
         )
         self.valid = np.zeros(X, bool)
         self.bits = np.zeros((X, Y), np.uint64) if mode == "direct" else None
-        if mode in NATIVE:
+        if mode in BACKENDS:
             assert (R, H, Y, Z) == (6, 13, 48, 36)
             self.base = UNIQUE.astype(np.int32)
             self.base[:, 0] += R - 2
@@ -69,7 +70,7 @@ class Geometry:
         x, y, z = pos
         lo = x + 2 - R
         hi = x + H + R
-        if self.mode in NATIVE:
+        if self.mode in BACKENDS:
             if not (
                 0 <= lo
                 and hi <= X
@@ -82,7 +83,7 @@ class Geometry:
             self.points[:, 2] = self.base[:, 2] + int(z)
             a, b, c, e = self.ptrs
             builds = KERNEL(
-                NATIVE.index(self.mode),
+                BACKENDS.index(self.mode),
                 view.ctypes.data,
                 int(a + lo * Y * Z),
                 int(b + lo * Y * Z) if b else 0,

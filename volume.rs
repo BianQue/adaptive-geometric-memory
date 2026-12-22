@@ -84,11 +84,28 @@ pub unsafe extern "C" fn field(
     };
     let points = std::slice::from_raw_parts(q, len * 3);
     let out = std::slice::from_raw_parts_mut(result, len);
+    let relevant = if mode == 3 {
+        let (mut lo, mut hi) = (Y, 0);
+        for point in points.chunks_exact(3) {
+            let y = point[1] as usize;
+            if (1..Y - 1).contains(&y) {
+                lo = lo.min(y);
+                hi = hi.max(y);
+            }
+        }
+        if hi == 0 {
+            0..0
+        } else {
+            lo.saturating_sub(5) * Z..(hi + 6).min(Y) * Z
+        }
+    } else {
+        0..N
+    };
     let mut tmp = [0u8; N];
     let mut builds = 0;
     for (i, b) in src.chunks_exact(N).enumerate() {
         let saved = &mut old[i * N..(i + 1) * N];
-        if mode != 0 && flags[i] != 0 && saved == b {
+        if mode != 0 && flags[i] != 0 && saved[relevant.clone()] == b[relevant.clone()] {
             continue;
         }
         if mode != 0 {
