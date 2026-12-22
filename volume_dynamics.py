@@ -49,7 +49,17 @@ def gates(w, t):
     return out.reshape(-1, 3)
 
 
-def run_episode(model, seed, method, budget, fallback, forced=None, intervention=None):
+def run_episode(
+    model,
+    seed,
+    method,
+    budget,
+    fallback,
+    forced=None,
+    intervention=None,
+    *,
+    timed_edits=False,
+):
     d = mj.MjData(model)
     d.qpos[:] = START * 0.1
     world = Tunnel(seed, "moving")
@@ -71,7 +81,9 @@ def run_episode(model, seed, method, budget, fallback, forced=None, intervention
         late = (
             bool(budget and elapsed > budget * 1000) if forced is None else forced[tick]
         )
-        if intervention is not None:
+        if timed_edits:
+            late = bool(tick and late)
+        elif intervention is not None:
             late = intervention.deliver(tick, dist, n)
         cmd = (
             proposal
