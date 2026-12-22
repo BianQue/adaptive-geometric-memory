@@ -83,3 +83,4 @@ ts	phase	decision	why	evidence	result
 2026-12-22T20:18:10.743352+08:00	V24–25 post hoc	Model choice can differ without a changed command	Count only first command differences and final outcome classes	volume_results/divergence/summary.csv	No inference from unpaired views after divergence
 2026-12-22T20:20:55.831058+08:00	V26 post hoc	Known-library success failed to transfer	Compare blind, local and branch-informed possibility on archived pairs	volume_results/pair/summary.csv	Both complete hypothetical trajectories supplied; no new sample
 2026-12-22T21:06:33.723281+08:00	V27–28	Known candidate set failed V25	Lock online motion and recorded block feedback gates before scoring	MOTION.md	Raw data local only
+2026-12-22T21:20:08.024436+08:00	V29	Zero pure remote transitions in 632 pairs	Do not conflate area and history effects	volume_results/service/summary.csv	Primary failed; V27 and V28 code lock before scoring
