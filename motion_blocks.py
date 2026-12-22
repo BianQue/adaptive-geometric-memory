@@ -41,7 +41,7 @@ class Policy:
             int(mode[4:]) if mode.startswith("rand") else 28
         )
 
-    def choose(self, t):
+    def choose(self, t, reserve=0):
         age = t - self.last
         adj = (
             convolve(self.rate.reshape(12, 16), KERNEL, mode="constant").ravel()
@@ -71,6 +71,9 @@ class Policy:
             else:
                 score = x @ np.linalg.solve(self.G + np.eye(6), self.h)
             ids = np.lexsort((np.arange(192), -age, -score))[:24]
+        if reserve:
+            oldest = np.lexsort((np.arange(192), -age))[:reserve]
+            ids = np.concatenate([oldest, ids[~np.isin(ids, oldest)][: 24 - reserve]])
         return ids, x[ids]
 
     def update(self, t, ids, x, new):

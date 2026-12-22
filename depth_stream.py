@@ -12,7 +12,7 @@ from motion_fetch import ROOT, TUM
 from workload_data import WASHINGTON
 
 
-def read_movie(name):
+def read_movie(name, limit=160):
     tum = name in TUM
     assert tum or name in WASHINGTON
     path = ROOT / (name + ".tgz") if tum else Path("data/workload") / (name + ".tar")
@@ -34,7 +34,7 @@ def read_movie(name):
                 key = int(match[1])
             assert key not in items
             items[key] = arc.extractfile(f).read()
-    keys = sorted(items)[: 160 if tum else 96]
+    keys = sorted(items)[: limit if tum else 96]
     assert len(keys) >= 96
     if not tum:
         assert np.all(np.diff(keys) == 1)

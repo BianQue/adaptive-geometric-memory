@@ -1,0 +1,13 @@
+case,mode,ticks,fitted,pre,hit,placed,timeout,feasible
+novel,hold,1003,1492,46,46,2,0,44
+novel,velocity,1261,1758,46,46,2,0,44
+novel,ar,2304,3114,33,33,11,4,44
+novel,cumulative,2273,3119,34,34,9,5,44
+novel,auto,2741,0,31,31,9,8,44
+novel,future,3165,0,0,0,44,4,44
+reversed,hold,1352,1858,47,47,1,0,40
+reversed,velocity,1728,2319,46,46,1,1,40
+reversed,ar,2343,3223,39,39,7,2,40
+reversed,cumulative,2740,3828,31,31,13,4,40
+reversed,auto,3476,0,26,26,13,9,40
+reversed,future,3411,0,0,0,40,8,40
