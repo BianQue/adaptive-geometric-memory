@@ -1,0 +1,3 @@
+ts	phase	decision	why	evidence	result
+2026-12-22T15:57:54Z	lock	Condition tag products on the held command and delivery bit	Dirty prefixes depend on the branch and a miss retains the command	95a75af	Locked four cases before scoring
+2026-12-22T16:00:44Z	verify	Check every state digest by capped dirty counts	A separate recurrence tests the prefix rule	volume_results/v51/layers.csv	76 layers and all four gates pass
