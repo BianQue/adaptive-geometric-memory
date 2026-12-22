@@ -22,7 +22,7 @@
 #text(23pt,fill:navy,weight:"bold")[How geometric memory loses and recovers control updates]
 #v(2mm)
 
-*Abstract.* A remote observation edit can preserve every requested distance but change motion by delaying control. We scheduled six omissions directly or edited observations at the same times in a three-dimensional feedback simulation. Across 192 layouts, clustered and spaced omissions caused 33 and 16 contacts; the ordering reversed for edits when late computations retained their writes (13 and 31). On 128 new layouts, rolling back late writes reversed the ordering again. We derive a condition for permanent loss of delivery and a finite recovery bound for partial updates. With four plane refreshes per cycle, retaining forward progress reduced contacts under clustered edits but increased them under spaced edits. In a camera replay, every older-version hit at low resolution returned an empty plane. Sharing a constant empty field removed the apparent advantage of retaining two versions at that resolution in a new simulation. On a simulated gantry, adaptive expiration failed against fixed 16-frame memory. A predictor with a matched mechanical prior placed 38 of 48 loads, falling to eight after a change of speed. In a new paired simulation, providing the correct speed change increased placements from eight to 26. Our primary timing transfer test failed, and a local repair baseline was faster than query filtering on two recorded depth collections. These results isolate a dependency on update semantics under a constructed workload. They do not establish robot safety or hardware speedups for the bounded policies.
+*Abstract.* A remote observation edit can preserve every requested distance but change motion by delaying control. We scheduled six omissions directly or edited observations at the same times in a three-dimensional feedback simulation. Across 192 layouts, clustered and spaced omissions caused 33 and 16 contacts; the ordering reversed for edits when late computations retained their writes (13 and 31). On 128 new layouts, rolling back late writes reversed the ordering again. We derive a condition for permanent loss of delivery and a finite recovery bound for partial updates. With four plane refreshes per cycle, retaining forward progress reduced contacts under clustered edits but increased them under spaced edits. In a camera replay, every older-version hit at low resolution returned an empty plane. Sharing a constant empty field removed the apparent advantage of retaining two versions at that resolution in a new simulation. On a simulated gantry, adaptive expiration failed against fixed 16-frame memory. A predictor with a matched mechanical prior placed 38 of 48 loads, falling to eight after a change of speed. Selecting between known clocks helped on the specified change but failed to transfer to unseen rates. Our primary timing transfer test failed, and a local repair baseline was faster than query filtering on two recorded depth collections. These results isolate a dependency on update semantics under a constructed workload. They do not establish robot safety or hardware speedups for the bounded policies.
 
 #image("volume_results/delivery.svg",width:100%)
 #caption[*Figure 1 | The intervention site changes the ordering.* Each point represents the same 192 simulated layouts. Left, commands withheld across runs. Right, runs ending in contact. Direct omission suppresses commands on scheduled ticks. The other two arms perturb the observation instead. They deliver a command unless more than four planes need refreshing after initialization. Lines connect paired conditions, not a continuous time axis.]
@@ -282,7 +282,7 @@ With the shortcut, the primary higher-resolution difference was −4.69 points (
 = Evidence across the successive tests
 
 #align(center)[#set text(size:9pt)
-#tab(inset:3.2pt,columns:(auto,2fr,3fr),align:(left,left,left),
+#tab(inset:2.5pt,columns:(auto,2fr,3fr),align:(left,left,left),
 [Study],[Prediction or diagnostic],[Outcome and qualification],
 [V1],[Faster and better control],[Time passed; joint control failed. Both baselines stayed at the start.],
 [V2],[Completion without more contacts],[Failed under brake. Exploratory host timing.],
@@ -306,7 +306,9 @@ With the shortcut, the primary higher-resolution difference was −4.69 points (
 [V20],[Clear when disconnected],[Failed. Tied 16 frames over four settings.],
 [V21],[Backoff on delayed cuts],[Failed. Secondary forecast test passed.],
 [V22],[Forecast transfer],[Failed after a phase speed change.],
-[V23],[Correct clock notification],[Passed with externally supplied rates.])]
+[V23],[Correct clock notification],[Passed with externally supplied rates.],
+[V24],[Select from two known clocks],[Passed in the specified family.],
+[V25],[Unseen rates and switch times],[Failed in both new conditions.])]
 #caption[*Table 13 | Decision record.* A pass refers only to the named local protocol. Later hypotheses used earlier findings. Neither successes nor failures are independent votes for a general algorithm.]
 
 Exact geometry, timely delivery and task completion require separate tests. The service proof addresses delivery under bounded changes; it does not imply task completion.
@@ -446,6 +448,28 @@ Within the changed world, notice increased placement by 37.50 percentage points 
 The schedule of obstacles is identical across beliefs within each world, even after the controller follows a different route. Thus incorrect motion assumptions alone can change outcomes in these simulations. The contact reduction is partly accompanied by timeouts: 17 instead of three. The comparison does not estimate an effect of automatically detecting a change. Correct notification supplies exact phase rates and the transition time; the model family still supplies the possible motions. Detection error, sensor ambiguity and computational cost all remain outside this contrast.
 
 #pagebreak()
+= Selecting a clock from observations
+
+V24 supplied two candidate clocks but no notification. The possible change tick and both rates were known. For each clock and shelf we accumulated observed row disagreements for every candidate trajectory. At each tick we summed the two shelf minima and selected the lower score, keeping the ordinary clock on ties. Selection was reversible. Since both libraries agree through tick 18, no preceding observation can resolve the choice. Scoring used the current view before planning; an obstacle could already have struck the load before that observation.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+[World],[Ordinary],[Notice],[Selector],[Ever switched],
+[V24 constant],[41 / 1 / 6],[11 / 22 / 15],[41 / 1 / 6],[2 / 48],
+[V24 specified],[10 / 35 / 3],[28 / 2 / 18],[28 / 2 / 18],[47 / 47],
+[V25 constant],[37 / 3 / 8],[15 / 23 / 10],[37 / 3 / 8],[9 / 48],
+[V25 specified],[7 / 36 / 5],[23 / 2 / 23],[24 / 3 / 21],[47 / 47],
+[V25 novel],[15 / 26 / 7],[18 / 21 / 9],[13 / 24 / 11],[42 / 48],
+[V25 reversed],[17 / 26 / 5],[8 / 33 / 7],[17 / 26 / 5],[12 / 48])]
+#caption[*Table 20 | Placements / contacts / timeouts.* Every outcome includes all 48 layouts per row. The final column counts selecting the second clock at least once among runs reaching a decision at or after tick 19. Notice always imposes that clock at tick 19, even when incorrect.]
+
+On the V24 specified change the selector gained 37.50 placement points (22.92 to 52.08) over ordinary. Contact fell by 68.75 points (−81.25 to −56.25); timeout rose by 31.25 (14.58 to 47.92). One run never reached a decision at tick 19. Among the 47 that did, median first selection was tick 19. The selector changed clocks 49 times in total. Two constant-world false alarms resulted in four switches without changing terminal categories. The empirical control criterion passed; this does not prove equivalence.
+
+== When neither candidate describes motion
+V25 kept both candidates fixed. New worlds switch after a tick drawn from 11–30. Speeds are uniform over 1.2–1.9 and 0.45–0.85, then exchanged between shelves in the paired reversed world. The novel placement contrast was −4.17 points (−16.67 to 8.33); contact differed by −4.17 (−20.83 to 12.50). Reversal gave identical paired terminal categories despite 12 runs selecting the alternative. The transfer gate failed. With foresight 43 and 46 of 48 tasks respectively were feasible. The specified change still gave a 35.42-point placement gain (18.75 to 50.00). Choosing between known alternatives did not demonstrate general adaptation.
+
+In a post hoc paired trace check, 42 novel runs selected the second clock, 37 diverged in action from ordinary, and 17 changed terminal category. Under reversal the counts were 12, 5 and 0. We verified matching positions, payloads and accumulated losses through the first differing command. Later observations depend on the path.
+
+#pagebreak()
 = Methods and inference
 
 == Planner and plant
@@ -457,7 +481,7 @@ V1 starts at (6,24,18), allows 88 ticks and checks a swept segment against occup
 V11–V13 used the same circular phase design as V7 and repeated the preceding force on misses. For each trajectory we passed the miss mask to a clean, unrestricted simulation. We checked states, commands and outcomes, and checked clean query values with a dense transform. In V12 and V13 we checked delivered proposals and verified that missed ticks generated no proposal in the budgeted controller. We reconstructed updates from the underlying plane bytes using a separate routine. In V13 we also replayed the one-version policies with the V12 implementation. These checks share a simulator and do not independently validate contact dynamics.
 
 == Statistical units and locks
-We resample matched layouts with replacement 10,000 times for percentile intervals. Sign tests omit ties and are two-sided except in V20. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Later tests were locked sequentially after earlier outcomes. Intervals are per contrast, without correction for the research sequence. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395), V7 (8800–8991), V8 (10000–10063), V11 (12000–12127), V12 (14000–14127), V13 (16000–16127), V14 (18000–18063) and V15 (20000–20063); the moving-gate generator is shared across those dynamics studies. V16–V19 (22000–22063, 24000–24063, 26000–26127 and 28000–28063) use the separate gantry generator. V19–V23 resample whole layouts across conditions. V20–V23 used 30000–30047, 32000–32063, 34000–34047 and 36000–36047. These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
+We resample matched layouts with replacement 10,000 times for percentile intervals. Sign tests omit ties and are two-sided except in V20. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Later tests were locked sequentially after earlier outcomes. Intervals are per contrast, without correction for the research sequence. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395), V7 (8800–8991), V8 (10000–10063), V11 (12000–12127), V12 (14000–14127), V13 (16000–16127), V14 (18000–18063) and V15 (20000–20063); the moving-gate generator is shared across those dynamics studies. V16–V19 (22000–22063, 24000–24063, 26000–26127 and 28000–28063) use the separate gantry generator. V19–V25 resample whole layouts across conditions. V20–V25 used disjoint blocks starting at 30000, 32000, 34000, 36000, 38000 and 40000 (48 each except 64 in V21). These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
 
 #pagebreak()
 = Scope and reproducibility

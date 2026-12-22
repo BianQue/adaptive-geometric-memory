@@ -208,8 +208,10 @@ def followup_audit(out):
     import volume_partial
     import volume_reopen
     import volume_repair
+    import volume_select
     import volume_shift
     import volume_sweep
+    import volume_unseen
     import volume_versions
 
     volume_clock_check.summarize(ROOT / "clock", out / "latency")
@@ -231,10 +233,15 @@ def followup_audit(out):
         ("delayed", volume_delayed),
         ("shift", volume_shift),
         ("intervention", volume_intervention),
+        ("selection", volume_select),
+        ("unseen", volume_unseen),
     ]:
         dest = out / name
         dest.mkdir()
         mod.summary(ROOT / name, dest)
+    import volume_divergence
+
+    volume_divergence.paired(ROOT, out / "divergence")
     volume_frontier.check(ROOT / "commit", out / "commit")
     volume_conditions.check(out / "conditions")
     volume_gantry_verify.audit(ROOT / "gantry", out / "gantry")
@@ -255,11 +262,14 @@ def followup_audit(out):
             "delayed",
             "shift",
             "intervention",
+            "selection",
+            "unseen",
+            "divergence",
             "empty",
             "latency",
         }:
             assert p.read_bytes() == (ROOT / p.relative_to(out)).read_bytes(), p
-    print("Verified V8–V23 archived tables, refresh masks and version accounting")
+    print("Verified V8–V25 archived tables, refresh masks and version accounting")
 
 
 def compare_evidence(original, actual):
@@ -297,8 +307,10 @@ def replay_new(out):
     import volume_intervention
     import volume_partial
     import volume_reopen
+    import volume_select
     import volume_shift
     import volume_sweep
+    import volume_unseen
 
     volume_clock_check.replay(ROOT / "clock")
     for name in (
@@ -315,6 +327,8 @@ def replay_new(out):
         "delayed",
         "shift",
         "intervention",
+        "selection",
+        "unseen",
     ):
         dest = out / ("rerun-" + name)
         if name == "commit":
@@ -342,6 +356,10 @@ def replay_new(out):
             volume_shift.run(dest)
         elif name == "intervention":
             volume_intervention.run(dest)
+        elif name == "selection":
+            volume_select.run(dest)
+        elif name == "unseen":
+            volume_unseen.run(dest)
         else:
             volume_partial.run(dest, versions=name == "versions")
         for p in dest.iterdir():
@@ -352,7 +370,7 @@ def replay_new(out):
                 ), p
             else:
                 assert p.read_bytes() == archived.read_bytes(), p
-    print("Checked V8 delivery replay and regenerated V11–23 deterministic records")
+    print("Checked V8 delivery replay and regenerated V11–25 deterministic records")
 
 
 def replay(out):

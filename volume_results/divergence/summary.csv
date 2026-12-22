@@ -1,0 +1,7 @@
+study,case,n,selected,action,terminal
+selection,matched,48,2,1,0
+selection,speed,48,47,46,37
+unseen,matched,48,9,3,0
+unseen,speed,48,47,47,38
+unseen,novel,48,42,37,17
+unseen,reversed,48,12,5,0

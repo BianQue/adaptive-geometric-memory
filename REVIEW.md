@@ -122,3 +122,7 @@ The reviewer recomputed all 45 contrasts (4,288 episodes), verified 464 oracle e
 ## V23 response
 
 The clock experiment crossed actual and assumed changes. All ordinary and notice histories agreed through tick 18. The changed-world primary passed with supplied rates, and false notification reversed the sign. Contacts and timeouts must be shown together. Author checks use independent first-action propagation and score extraction; they share a predicted occupancy function and physical generator. The preceding independent review covered V20–22. Automated change detection and real-world benefit are unestablished.
+
+## V24–25: terminal results and action divergence
+
+In a post hoc paired trace check, 42 novel runs selected the second clock, 37 diverged in action from ordinary, and 17 changed terminal category. Under reversal the counts were 12, 5 and 0. We verified matching positions, payloads and accumulated losses through the first differing command. Later observations depend on the path. The two supplied schedules do not estimate a general motion model. V24 passes its local gate, V25 fails out of family. This post hoc comparison changes no primary tests.
