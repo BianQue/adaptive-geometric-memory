@@ -78,3 +78,4 @@ ts	phase	decision	why	evidence	result
 2026-12-22T20:08:47.982085+08:00	V23	V22 physical difficulty and model error change together	Lock matched and false notifications within identical physical worlds	VOLUME.md	Separate prior timing and post-transition information
 2026-12-22T20:10:21.375780+08:00	V23	Correct notice 26 vs 8 placements; false notice 18 vs 33	Limit claim to supplied clock information	volume_results/intervention/tests.csv	Report competing timeouts and matched-prefix checks
 2026-12-22T20:12:15.979625+08:00	V24	V23 supplied rates and transition	Lock two-clock selection from cropped observations only	VOLUME.md	Matched false alarms and detection opportunities required
+2026-12-22T20:14:01.523692+08:00	V24 to V25	Automatic selection passes in a two-clock library, 2 false alarms, 47/47 eligible changes detected	Freeze change time, magnitude and direction stress without changing selector	VOLUME.md	New layouts and all episodes retained

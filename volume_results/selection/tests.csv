@@ -1,0 +1,13 @@
+case,vs,endpoint,mean,lo,hi,positive,negative
+matched,ordinary,placed,0.0,0.0,0.0,0,0
+matched,ordinary,hit,0.0,0.0,0.0,0,0
+matched,ordinary,timeout,0.0,0.0,0.0,0,0
+matched,notice,placed,0.625,0.4791666666666667,0.7708333333333334,31,1
+matched,notice,hit,-0.4375,-0.5833333333333334,-0.2916666666666667,1,22
+matched,notice,timeout,-0.1875,-0.3333333333333333,-0.0625,2,11
+speed,ordinary,placed,0.375,0.22916666666666666,0.5208333333333334,19,1
+speed,ordinary,hit,-0.6875,-0.8125,-0.5625,0,33
+speed,ordinary,timeout,0.3125,0.14583333333333334,0.4791666666666667,18,3
+speed,notice,placed,0.0,0.0,0.0,0,0
+speed,notice,hit,0.0,0.0,0.0,0,0
+speed,notice,timeout,0.0,0.0,0.0,0,0
