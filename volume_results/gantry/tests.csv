@@ -1,0 +1,10 @@
+cap,contrast,mean,lo,hi,positive,negative,p
+2,two-one,0.0,0.0,0.0,0,0,1.0
+2,one-reject,0.0,0.0,0.0,0,0,1.0
+2,two-reject,0.0,0.0,0.0,0,0,1.0
+4,two-one,0.0,0.0,0.0,0,0,1.0
+4,one-reject,0.0,0.0,0.0,0,0,1.0
+4,two-reject,0.0,0.0,0.0,0,0,1.0
+8,two-one,0.0,0.0,0.0,0,0,1.0
+8,one-reject,0.0,0.0,0.0,0,0,1.0
+8,two-reject,0.0,0.0,0.0,0,0,1.0
