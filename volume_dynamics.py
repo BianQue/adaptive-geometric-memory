@@ -49,7 +49,7 @@ def gates(w, t):
     return out.reshape(-1, 3)
 
 
-def run_episode(model, seed, method, budget, fallback, forced=None):
+def run_episode(model, seed, method, budget, fallback, forced=None, intervention=None):
     d = mj.MjData(model)
     d.qpos[:] = START * 0.1
     world = Tunnel(seed, "moving")
@@ -62,6 +62,8 @@ def run_episode(model, seed, method, budget, fallback, forced=None):
         pos = np.rint(10 * d.qpos).astype(int)
         x = pos[0]
         obs = mask[x - 4 : x + 19].copy()
+        if intervention is not None:
+            intervention.observe(tick, pos, obs)
         start = time.perf_counter_ns()
         dist, n = geo.query(pos, obs)
         proposal = choose(dist)
@@ -69,6 +71,8 @@ def run_episode(model, seed, method, budget, fallback, forced=None):
         late = (
             bool(budget and elapsed > budget * 1000) if forced is None else forced[tick]
         )
+        if intervention is not None:
+            late = intervention.deliver(tick, dist, n)
         cmd = (
             proposal
             if not late
@@ -127,7 +131,30 @@ def experiment(out, pilot=False):
         a.writerow(keys + ["ticks", "goal", "contact", "missed", "ns", "final_x"])
         b.writerow(
             keys
-            + ["tick", "x", "y", "z", "px", "py", "pz", "ax", "ay", "az", "late", "ns", "builds", "qx", "qy", "qz", "vx", "vy", "vz", "contact", "goal", "checksum"]
+            + [
+                "tick",
+                "x",
+                "y",
+                "z",
+                "px",
+                "py",
+                "pz",
+                "ax",
+                "ay",
+                "az",
+                "late",
+                "ns",
+                "builds",
+                "qx",
+                "qy",
+                "qz",
+                "vx",
+                "vy",
+                "vz",
+                "contact",
+                "goal",
+                "checksum",
+            ]
         )
         for rep in range(1, 2 if pilot else 6):
             rng.shuffle(jobs)
