@@ -113,3 +113,4 @@ ts	phase	decision	why	evidence	result
 2026-12-22T22:50:25.163038+08:00	V48	Expand demand at 20 ms	Test local rebuilding boundary	volume_results/v48/summary.csv	No misses; no rollback exposure
 2026-12-22T22:54:15.876651+08:00	V49	Change the sensor source and playback rate	Check transport of the V44 result	volume_results/v49/effects.csv	Failed; sign depends on the recording
 2026-12-22T22:55:34.729111+08:00	V49 diagnostic	Report forecast support and omit each recording in turn	Large interactions on one camera movie	volume_results/depth_influence/omitted.csv; volume_results/depth_influence/support.csv	Omitting walking xyz reverses both averages; retain all recordings
+2026-12-22T23:57:43.270287+08:00	start	Previous series 2026-12-22T12:51:42+08:00 through 2026-12-22T22:55:34.729111+08:00	Three focused studies; disjoint paths	9a66905; V53.md	Rerun timing without full-field assembly
