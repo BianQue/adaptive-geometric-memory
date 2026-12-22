@@ -1,0 +1,4 @@
+case,queries,same_as_recent,pre_switch,median_lag,max_lag
+sham,12288,2501,5293,49.0,178
+slow,12288,3335,4619,41.0,180
+fast,12288,2199,5344,49.0,179

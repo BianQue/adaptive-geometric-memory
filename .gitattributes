@@ -4,3 +4,6 @@
 expanded/** -text
 results/** -text
 robot_results/** -text
+
+upstream/feedforward/* -text -diff
+*.npz binary

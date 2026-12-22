@@ -3,7 +3,7 @@
 #set document(title:title,author:"Research draft")
 #show: body => paper(title,body)
 
-*Abstract.* Two maps can return identical distances yet induce different motion if maintaining one map delays control. We test where that implication holds. In a moving-gate simulation, six scheduled command omissions produced more contact when clustered than spaced (33 vs 16 of 192). Applying the same schedules to remote map edits reversed the ordering (13 vs 31) when late work was committed. Rolling it back reversed the ordering again in a second cohort. A transition rule explains the delivered commands under a transform budget. A variable-service bound distinguishes recoverable delays from permanent loss of delivery. Neither predicts contact. The primary wall-time comparison was inconclusive. In four recorded depth streams a second, incremental voxel implementation incurred extra work from remote edits but missed none of 1,272 recorded intervals in any of three passes. A prospective bound held on 75 scan windows under limited admission. Feedback tubes with a fixed loss mask enclosed the recorded states but rarely certified small deviations. In a separate 20 ms host loop all 3,200 replies arrived on time. We identify how a disturbance can arise, without establishing a field incidence or hardware benefit.
+*Abstract.* Two maps can return identical distances yet induce different motion if maintaining one map delays control. We test where that implication holds. In a moving-gate simulation, six scheduled command omissions produced more contact when clustered than spaced (33 vs 16 of 192). Applying the same schedules to remote map edits reversed the ordering (13 vs 31) when late work was committed. Rolling it back reversed the ordering again in a second cohort. A transition rule explains the delivered commands under a transform budget. A variable-service bound distinguishes recoverable delays from permanent loss of delivery. Neither predicts contact. The primary wall-time comparison was inconclusive. In four recorded depth streams a second, incremental voxel implementation incurred extra work from remote edits but missed none of 1,272 recorded intervals in any of three passes. A recovery bound held on 75 scan windows, yet 1,985 of 3,255 delivered choices differed from fresh. Rebuilding just the six queried profiles matched fresh throughout. Feedback tubes with a fixed loss mask enclosed the recorded states but rarely certified small deviations. At 20 ms, all 3,200 initial and 7,200 follow-up host replies arrived on time. We identify how a disturbance can arise, without establishing a field incidence or hardware benefit.
 
 #image("volume_results/schedule_reversal.svg",width:98%)
 #caption[*Figure 1. Direction of the contact contrast.* Positive means more contact with clustering. Each segment is a paired 95% interval. V7 and V11 use different layouts. All four rows charge transforms or impose omissions directly; none measures processor deadlines.]
@@ -121,6 +121,8 @@ This gives 7, 6, 7 and 6, versus 13 using only minimum service. Even without arr
 All 300 scheduled cases met the bound. Constant service of eight gave a maximum of six ticks at each site. Reversing repair order also met the variable bound. With full scans every schedule exceeded the four-arrival contract on at least one boundary and all exceeded the original prediction. Atomic rollback cannot build a cold map of 32 sectors at these budgets. That control follows from the design. The nontrivial observation is the amount of slack in an enforceable bound. We have not established a distributional law for unrestricted arrivals.
 
 #pagebreak()
+#include "v42.typ"
+#pagebreak()
 = What recovery does and does not control
 
 == A mechanical consequence of a changed command
@@ -165,6 +167,29 @@ A tighter construction retains separate histories. Given a fixed sequence of com
 #caption[*Table 3b. Ticks within 10 cm in infinity norm.* Count from the first miss on each common prefix. Actually close uses the recorded start; the four right columns require an upper bound for the uncertain start. Ticks are not replicates.]
 
 The centre trajectories passed containment checks. In clustered commit, skipping identical commands increased coverage from 183 to 1,033 of 4,666 close ticks. Neither split rule certified half of the close ticks in both clustered arms. Long-horizon usefulness remains limited by distinct action histories and the fallback. Fixing the mask leaves a further problem open: an altered path can itself generate a different workload.
+
+#pagebreak()
+= When motion changes the delivery schedule
+
+The preceding tubes answer a conditional question about a given miss sequence. A path perturbation can change the input to the cache. Even the set of positions generated under *every* disturbance with the nominal sequence forced can then omit a position that actually occurs. V45 gives a finite counterexample.
+
+== A joint state for observation, computation and motion
+
+Write $s=(x,h,K)$ for physical position, held command and committed tags. At time $t$ the view is $o=H_t(x)$ and the service rule returns updated tags and a delivery bit $(K',d)=S_t(K,o)$. Set $u=pi_t(x,o)$ on delivery and $u=h$ otherwise. With disturbance $e$ the next state is $(F_t(x,u,e),u,K')$. Take the union over current states and allowed disturbances, merging only identical triples at the same time. This recursion is exact for deterministic observation and service and a prescribed set of disturbances at each tick. Inductively every successor has a predecessor and an admissible disturbance, and every feasible history contributes a successor. For history constraints or a queue one must carry the corresponding state too.
+
+A sufficient test for a fixed mask is to compute the reachable triples under that mask and check the service bit *before* forcing it at every reachable triple. If all bits agree, induction gives identical joint reachable sets. A failed test calls for joint propagation; it need not imply any position discrepancy.
+
+== A witness small enough to enumerate
+
+On a ring of 17 cells, mark cells 1, 4, 5, 9 and 13 plus $(2t+3) mod 17$. The view is nine bits at offsets −4 to 4. Start at zero with an empty cache and zero held motion. Repair mismatches from left to right, retaining partial work. Deliver only on a complete match. Move one cell right if the four right bits sum to no more than the four left bits, left otherwise. Repeat the held action on a miss. After actions 0, 4, 8 and 12 add −1, 0 or 1 to the position. The forced comparator replans from its own view on the undisturbed path's delivery ticks.
+
+#data(([Repairs], [Changed masks / 81], [Mixed delivery], [Omitted positions], [Extra positions]),
+[2],[71],[12],[10],[9],
+[3],[75],[13],[14],[9],
+[4],[77],[12],[11],[1])
+#caption[*Exact sets after each action.* The last three columns count ticks out of 16 with both delivery outcomes, a reachable position missing from the forced set, or a forced position outside the reachable set. The latter two can coexist. A second implementation enumerated all 81 words at each capacity.]
+
+With two repairs and disturbances −1 then +1, no update arrives through tick 6. Position is zero. The forced set at that tick contains only 1–3 and 13–16. This refutes unconditional containment, not the earlier conditional bounds. The example is constructed. Its state count, sensor model and repair units do not describe the host scheduler.
 
 #pagebreak()
 = Two attempts to transfer the mechanism
@@ -250,6 +275,27 @@ The worker either retains every completed map or rolls back if the worker finish
 #caption[*Table 7. Nominal release to receiver timestamp.* Median and range of ten 80-tick trial medians per method. Five layouts each ran twice with randomized order. Worst call is across all 800 replies per method.]
 
 All replies arrived before their deadline. The sampled actuator nevertheless woke up to 1.286 ms after the cutoff. We observed no worker rollback, so the paired lost-step criterion failed for lack of exposure. Commit and rollback each built 12,206 tiles versus 12,800 for dense. These data cannot rank the transaction rules under overload. Absolute releases, dispatch jitter and transport are observed here; the host scheduler's actual preemption events and physical actuator timing are not. Host utilization ranged from 9.3% to 40.7% across instrumented blocks. Other research processes were not isolated. The experiment supplies no measured bound on future latency.
+
+#pagebreak()
+= How far can local rebuilding suffice?
+
+V48 kept the 20 ms period and deadline. Instead of reducing available time, we changed how much of the current field a consumer requests. For a speed limit of 1 m/s along each axis and a cell width of 2 cm, radii 40 and 80 span 0.8 and 1.6 seconds of possible travel from the current pose. Adding the distance cap of 16 cells to radius 80 reaches the full sensor radius of 96. These are explicit design demands. We have no field estimate of their frequency.
+
+== Equal answers under three query contracts
+
+Each worker returns a digest of the requested square clipped to the lattice. The plant uses the original central steering rule. Thus an extended consumer increases the work without making the extra queries necessary to steer. Local rebuilding transforms the requested square and its halo. For each queried cell any point omitted by that crop is beyond the cap. The tiled methods maintain the full map. On each call the worker assembles the square from the tile cores, including an extra full-field assembly in this implementation. We checked every digest against a separate global transform, replayed the cache tags and checked receipt times and actions.
+
+#data(([Radius], [Local], [Commit], [Rollback], [Local − commit], [Worst receipt]),
+[3],[0.97],[4.57],[3.80],[−3.59],[11.61],
+[40],[1.36],[4.23],[4.14],[−2.82],[10.75],
+[80],[2.21],[3.91],[4.12],[−1.81],[10.00])
+#caption[*Nominal release to receipt in milliseconds.* First three columns after radius are medians of ten trial medians. The difference is the median of paired trial differences. Worst receipt is the maximum across the three methods and all calls at that radius. Five fresh layouts, two passes each, 80 ticks per trial. All nine arms ran in randomized order within each layout and pass.]
+
+== The engineering claim that remains unproved
+
+On this Windows host local rebuilding was faster than commit on all 30 trial pairs. The margin narrowed at the largest radius. All 7,200 replies arrived on time, so rollback never discarded a map and no late reply changed a command. The criterion requiring fewer late replies and fewer changed actions in both passes failed at every radius. V36 and V48 together expose no delivery benefit from retention. These are host observations, not a worst-case guarantee for other schedules or devices.
+
+The design decision is conditional on the output contract. V42 admits a fresh local answer at minimum service, while complete-map delivery can require old inputs. V48 also favors the simple crop within the requested range. A full persistent field could serve other consumers, but their number, overlap, synchronization costs and acceptable age would have to be measured. The constructed rollback failure alone cannot justify that design.
 
 #pagebreak()
 = Scope, inference and reproducibility

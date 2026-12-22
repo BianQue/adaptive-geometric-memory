@@ -1,9 +1,9 @@
 #import "paper_style.typ": *
-#let title = "Learning Motion or Recognizing a Schedule? Paired Interventions in Dynamic Planning"
+#let title = "Does Online Adaptation Actually Help? Isolating the Value of Parameter Updates in Closed-Loop Planning"
 #set document(title:title,author:"Research draft")
 #show: body => paper(title,body)
 
-*Abstract.* A controller can benefit from a forecast without learning how motion changed. We separate access to a correct schedule, selection among two supplied schedules and online coefficient updates. In a discrete payload transfer task, a correct message raised placements from 8 to 26 of 48; the same message under unchanged motion reduced placements from 33 to 18. Choosing between two known schedules reproduced the benefit for a specified switch but failed on unseen rates. Without supplied clocks, discounted autoregression beat constant velocity in two new conditions. Yet after aligning histories through the switch, continued fitting placed 12 versus 14 and 11 versus 17 of 48 compared with freezing coefficients. Freezing preserves sensing, lag or recurrent state and feedback control. The experimenter knows the switch time. A recurrent readout gained 10 placements out of 48 in one rate assignment. In a second plant, fitting reduced tracking error by 60 and 88 mm, but also by 55 mm without a shift. Only the fast condition retained a clear additional gain. Whole-policy performance alone cannot identify the contribution of parameter updates.
+*Abstract.* A policy that succeeds after a change need not benefit from learning after that change. We branch from a common sensor, plant and model history, freeze only parameter fitting, and repeat the intervention under unchanged dynamics. In simulated payload transfer, an autoregressive policy beat velocity prediction but continued fitting did not beat freezing under either new rate assignment. In continuous pursuit, a recurrent readout reduced error by 60 and 88 mm after two shifts and by 55 mm without a shift. The larger interaction depended on whether error was measured in millimetres or relative to frozen performance. A neural estimator improved both shifted outcomes in eight independent refits, by about 4 mm on average, but failed the transfer criterion on four depth recordings. A public similarity replay rule failed to beat recent examples across shifts. The experimenter knows the intervention time. The interaction measures how the value of updating changes with the regime; it cannot separate learning from task difficulty.
 
 #image("volume_results/update_effect.svg",width:98%)
 #caption[*Figure 1. Different interventions answer different questions.* A assigns the faster rate to the first shelf, B to the second. The first pair compares whole policies in V27. The next pair changes only fitting after a common prefix in V33. The final pair subtracts the V33 no-change contrast. Intervals resample paired layouts.]
@@ -12,7 +12,7 @@
 
 Consider two policies trained from local observations. One places more loads after an unexpected speed change. Three explanations remain: better actions before the change, a useful motion prior, or better adaptation to new observations. The first alters which obstructions the controller will see. The second can help even when no model parameter is updated after the shock. A comparison between complete policies cannot isolate the third.
 
-We use interventions on the forecast within a fixed world, and then intervene on the update rule after a shared physical and observational history. Our first outcome is placement by a finite horizon; the second is continuous tracking error. Contacts and timeouts remain separate. A second analysis asks what feedback could achieve if the controller knew exactly which two worlds were possible. No experiment assumes that an unobserved future is available to an ordinary controller.
+For seed $i$ and regime $r$, define $D_i(r)=Y_i(r,"continue")-Y_i(r,"freeze")$ using placement or negative tracking loss. Compare $D_i(r)$ with $D_i("sham")$ under the same exogenous innovations. This intervention preserves sensing, lag or recurrent state and replanning. It measures the value of further fitting under a specified driver. We also compare two rules that update equally often but choose different examples.
 
 #pagebreak()
 = Holding the physical world fixed
@@ -110,6 +110,8 @@ A changed digest means that the future mask presented to planning changed somewh
 #pagebreak()
 #include "v37.typ"
 #pagebreak()
+#include "attribution.typ"
+#pagebreak()
 = Could a local observer ever succeed?
 
 V26 asks a different question on V25 layouts. Suppose the controller knows both complete occupancy movies and their timing, but not which movie is real. What observation radius suffices to guarantee placement in both? This assumption is substantially stronger than giving a learner the shelf geometry.
@@ -132,22 +134,18 @@ All 44 jointly feasible specified pairs admitted a common trajectory. In A / B, 
 The V21 open and delayed runs share 64 layouts. V22–25, V27 and V33 each use disjoint blocks of 48 layouts from one generator. V26 reuses V25. We use paired percentile intervals over 10,000 layout resamples, carrying each layout’s worlds together for interactions. The V27 and V33 seeds for resampling are 271828 and 331007. Protocols were committed sequentially after earlier findings. These intervals do not control the error rate across this research sequence. Forecast digests check replay identity, not model accuracy. Human authorship and independent external replication remain open.
 
 #pagebreak()
-= Estimating what updating contributes
+= What can a frozen control identify?
 
-== An intervention that can travel between tasks
+== Experimental choices and precedents
 
-For a seed $i$, regime $r$ and a fixed pre-switch driver, let $Y$ denote placement or negative tracking loss. Define $D_i(r)=Y_i(r,"continue")-Y_i(r,"freeze")$. The quantity $D_i(r)-D_i("sham")$ measures how the value of updating changes when the world changes. Both terms retain the candidate’s own later actions and observations. The intervention does not force it to train from views that only the other policy would see. We compare within the same units and never pool metres with task success.
+*State and parameters.* Recursive identification depends on excitation [7]. A residual reset is a simple alternative to maintaining a posterior on run length [8]. In meta-reinforcement learning, a recurrent state can implement rapid learning even with fixed weights [9]. OCCAM [4] and dynamics adaptation [5, 6] use prior experience to adapt controllers or models. Freezing a readout while updating the hidden state therefore answers a narrower question than disabling adaptation. In the gantry, later observations depend on each controller's own actions. In pursuit, target measurements are exogenous but the cart follows its own feedback path.
 
-This contrast is particularly useful for a recurrent predictor. Updating a readout can improve a noisy model even in an unchanged world. Subtracting the sham response removes that paired baseline. It does not isolate a direct effect through prediction error, identify an optimal change detector or show what would happen under an unknown intervention time. In V35 the handover itself may affect performance. Running the same handover in both branches controls this choice for their contrast. In both experiments the target of inference is the marginal value of the allowed parameter updates, conditional on the driver, training set and model state.
+*History and stream order.* Tent [10] adapts normalization on test inputs. TTAB [11] shows how model choice and online dependence can alter comparisons. WILDS [12] evaluates generalization across natural distributions. Continual learning studies [13, 14] consider the stream and the time available to update. We control the complete prefix and evaluate task outcomes under paired dynamics. We assume time for each selected update, an assumption relaxed in time-constrained evaluation [15]. V47 controls the number of gradient steps, not the expense of retrieving an example.
 
-== Related work and limits
-
-Online model adaptation with feedforward compensation [3] uses selected historical examples to address forgetting. OCCAM [4] couples prior information with online controller tuning. Meta-reinforcement learning [5] and off-road dynamics adaptation [6] learn priors for rapid change. These studies motivate testing which part of a deployed system is responsible for a gain. Our paired design tests an evaluation question; it does not benchmark or reproduce those systems. The distinction between a learned initial state, new observations and new parameter estimates matters even when all three contribute to one decision.
-
-Forgetting in recursive identification is sensitive to the information in the inputs [7]. A residual threshold is a simple segmented model, not a posterior over run length as in Bayesian changepoint detection [8]. The reservoir is a fixed recurrent feature map with a fitted readout. The data do not establish a claim about end-to-end recurrent training, large sequence models or autonomous transfer to a robot. A new task and new training set test the protocol, not transfer of one trained network. Multiplicity adjustments are local to each follow-up. These experiments were designed sequentially after V33.
+*What is new here?* Neither freezing nor subtracting a control is a new statistical operation. The contribution is to apply both interventions to the same closed-loop history and then test whether the conclusion survives a different unit, initialization and sample-selection rule. A regime can change how informative measurements are, how often actuators saturate, or how much error there is to remove. An interaction alone does not identify which channel changed. The controlled worlds do not establish generalization to physical disturbances or an unknown onset. We make no priority claim for the individual controls.
 
 == References
-#set text(size:8.8pt)
+#set text(size:8.3pt)
 #ref(1)[Phillips M., Likhachev M. SIPP: Safe Interval Path Planning for Dynamic Environments. ICRA (2011).]
 #ref(2)[Finean M. N., Merkt W., Havoutis I. Predicted Composite Signed-Distance Fields for Real-Time Motion Planning in Dynamic Environments. arXiv:2008.00969.]
 #ref(3)[Abuduweili A., Liu C. Online Model Adaptation with Feedforward Compensation. CoRL, PMLR 229, 3687–3709 (2023).]
@@ -156,3 +154,13 @@ Forgetting in recursive identification is sensitive to the information in the in
 #ref(6)[Levy J. et al. Meta-Learning Online Dynamics Model Adaptation in Off-Road Autonomous Driving. RSS (2025). doi:10.15607/RSS.2025.XXI.139.]
 #ref(7)[Goel A., Bruce A. L., Bernstein D. S. Recursive Least Squares with Variable-Direction Forgetting. arXiv:2003.03523.]
 #ref(8)[Adams R. P., MacKay D. J. C. Bayesian Online Changepoint Detection. arXiv:0710.3742.]
+
+#ref(9)[Duan Y. et al. RL²: Fast Reinforcement Learning via Slow Reinforcement Learning. arXiv:1611.02779.]
+#ref(10)[Wang D. et al. Tent: Fully Test-Time Adaptation by Entropy Minimization. ICLR (2021).]
+#ref(11)[Zhao H. et al. On Pitfalls of Test-Time Adaptation. ICML (2023).]
+#ref(12)[Koh P. W. et al. WILDS: A Benchmark of in-the-Wild Distribution Shifts. ICML (2021).]
+#ref(13)[Cai Z. et al. Online Continual Learning with Natural Distribution Shifts: An Empirical Study with Visual Data. ICCV (2021).]
+#ref(14)[Ghunaim Y. et al. Real-Time Evaluation in Online Continual Learning: A New Hope. CVPR (2023).]
+#ref(15)[Alfarra M. et al. Evaluation of Test-Time Adaptation Under Computational Time Constraints. ICML (2024).]
+
+#ref(16)[Sturm J. et al. A benchmark for the evaluation of RGB-D SLAM systems. IROS (2012). doi:10.1109/IROS.2012.6385773.]

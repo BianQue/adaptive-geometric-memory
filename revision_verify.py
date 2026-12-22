@@ -25,9 +25,12 @@ def main():
     with ZipFile("geometric-memory.zip") as z:
         names = z.namelist()
         assert len(set(names)) == len(names) and z.testzip() is None
-        assert [n for n in names if n.endswith(".npz")] == [
-            "volume_results/v37/steps.npz"
-        ]
+        assert {n for n in names if n.endswith(".npz")} == {
+            "volume_results/v37/steps.npz",
+            "volume_results/v44/steps.npz",
+            "volume_results/v47/steps.npz",
+            *(f"volume_results/v46/block{i}.npz" for i in range(8)),
+        }
         assert not any(
             n.endswith((".png", ".tgz", ".tar", ".dll", ".so", ".zip")) for n in names
         )

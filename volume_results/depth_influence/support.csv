@@ -1,0 +1,13 @@
+scene,case,ticks,outside,continued_at_limit,frozen_at_limit
+walking_static,sham,80,0,1,1
+walking_static,slow,80,0,1,1
+walking_static,fast,80,2,4,4
+walking_xyz,sham,80,41,48,48
+walking_xyz,slow,80,51,53,51
+walking_xyz,fast,80,29,37,41
+sitting_static,sham,80,0,0,0
+sitting_static,slow,80,0,0,0
+sitting_static,fast,80,0,0,0
+sitting_xyz,sham,80,0,0,0
+sitting_xyz,slow,80,0,0,0
+sitting_xyz,fast,80,11,10,9

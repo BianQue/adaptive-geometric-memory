@@ -1,0 +1,3 @@
+# Intelligent Control Lab, Feedforward Adaptation
+
+The two unmodified modules and MIT license were retrieved from https://github.com/intelligent-control-lab/Feedforward_Adaptation/tree/3938c3b3d2d086fd504764f93b7a307546ec631b . The original modules live under `src/`. Citation: Abuduweili and Liu, Online Model Adaptation with Feedforward Compensation, CoRL 2023, PMLR 229, pp. 3687–3709. V44 and V46 call the NRLS_stable solver from the repository, not the paper's compensation procedure. V47 calls its replay buffer in the new pursuit environment. V44.md and V47.md pin each file by digest and describe the adaptations.

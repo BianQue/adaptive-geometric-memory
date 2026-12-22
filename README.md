@@ -1,11 +1,12 @@
 # Geometric computation and feedback
 
-[Control · 13 pages](control.pdf) · [Inference · 9 pages](inference.pdf) · [Depth sampling note](sampling.pdf) · [Reproduce V34–40](REVISION.md) · [Earlier checks](SPLIT.md) · [Original archive](manuscript.pdf)
+[Inference · 13 pages](inference.pdf) · [Control · 16 pages](control.pdf) · [Sampling brief · 2 pages](sampling.pdf) · [Reproduce V41–49](ATTRIBUTION.md) · [V34–40](REVISION.md) · [Earlier checks](SPLIT.md) · [Original archive](manuscript.pdf)
 
-本轮把恢复上界用于预先指定的激光扫描任务，记录实际主机调度，并比较三类模型在相同历史之后继续更新的作用。深度采样已独立成文。论文仍为研究稿，未完成嵌入式硬件在环验证。
+本轮优先检验在线学习收益的来源，同时量化限流造成的几何与决策误差。论文仍为研究稿，报告可复现的仿真、传感器回放与主机实验，尚无实机验证或独立外部复现。
 
-- **Control.** With a four-sector observation contract, the predicted recovery bound held in 300 phase schedules from 75 recorded scan windows. The unrestricted baseline did not meet that bound. A separate periodic software loop received all 3,200 responses on time. The rollback branch was never exercised. Replanning tubes are conditional on a supplied delivery mask. [Protocol](PREDICT.md) · [Recovery](volume_results/v34/summary.csv) · [Dispatcher](volume_results/v36/summary.csv) · [Coverage](volume_results/v40/summary.csv).
-- **Inference.** Continued fitting helped a recurrent readout in selected conditions. In continuous pursuit, subtracting the no-change benefit left a positive adjusted lower bound only for the fast condition of this model. No family met all prespecified gains. [Gantry](V35.md) · [Pursuit](V37.md).
+- **Inference.** Absolute and proportional interactions rank the two shifts differently. A neural estimator repeated small benefits in eight new training blocks. Public similarity replay did not consistently beat freezing or recency. Transfer to four exogenous depth streams failed. [Results and protocol](ATTRIBUTION.md).
+- **Control.** A recovery guarantee did not guarantee current geometry. Fixed masks omitted reachable positions in an exact finite example. The expanded 20 ms host sweep recorded no misses in 7,200 calls, and local reconstruction remained faster on all paired trial medians.
+- **Sampling.** Changing only label selection improved the one-step score on four logged movies. The diagnostic needs extra observations.
 
 ## Archive through V26
 

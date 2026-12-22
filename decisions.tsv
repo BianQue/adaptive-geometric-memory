@@ -103,3 +103,13 @@ ts	phase	decision	why	evidence	result
 2026-12-22T22:21:48.918698+08:00	V40	Avoid partitions on equal actions	Coverage improved but remained below half on clustered schedules	volume_results/v40/summary.csv	Failed; preserve both split variants
 2026-12-22T22:21:48.918698+08:00	Revision	Split depth sampling and connect predictions to actual admission and receipt	Separate transfer, deadline exposure and adaptation estimands	REVISION.md; REVIEW.md	Two manuscripts and technical note; no target hardware
 2026-12-22T22:39:02.015050+08:00	start	Prior decisions 2026-12-22T12:51:42+08:00 through 2026-12-22T22:21:48.918698+08:00	Check scale, admission cost and selective labels	V44.md; V43.md; base 35fc9e6	V41 exploratory, V43 replay, V44 prospective
+2026-12-22T22:50:25.162038+08:00	V41	Reassess the reservoir on the relative scale	Unequal frozen error	volume_results/v41/effects.csv	Interaction ordering changes
+2026-12-22T22:50:25.163038+08:00	V42	Count every scheduled query	Delivery can be stale	volume_results/v42/summary.csv	1985 disagreements among 3255 delivered choices
+2026-12-22T22:50:25.163038+08:00	V43	Train on random labels with actual cache fixed	Separate training and refresh	volume_results/v43/runs.csv	Improved one-step losses with privileged readings
+2026-12-22T22:50:25.163038+08:00	V44	Apply public solver to a new cohort	Evaluate more than a fixed readout	volume_results/v44/scale/effects.csv	Passed four bounds; small effects
+2026-12-22T22:50:25.163038+08:00	V45	Recompute observation and service on each path	Fixed-mask containment uncertain	volume_results/v45/witness.csv	Counterexample in every budget
+2026-12-22T22:50:25.163038+08:00	V46	Change training and testing seeds jointly	One fitted prior may be atypical	volume_results/v46/tests.csv	All four comparisons positive in 8/8 blocks
+2026-12-22T22:50:25.163038+08:00	V47	Test upstream selection against freezing and latest	Solver alone does not test retrieval	volume_results/v47/scale/effects.csv	Both gates failed
+2026-12-22T22:50:25.163038+08:00	V48	Expand demand at 20 ms	Test local rebuilding boundary	volume_results/v48/summary.csv	No misses; no rollback exposure
+2026-12-22T22:54:15.876651+08:00	V49	Change the sensor source and playback rate	Check transport of the V44 result	volume_results/v49/effects.csv	Failed; sign depends on the recording
+2026-12-22T22:55:34.729111+08:00	V49 diagnostic	Report forecast support and omit each recording in turn	Large interactions on one camera movie	volume_results/depth_influence/omitted.csv; volume_results/depth_influence/support.csv	Omitting walking xyz reverses both averages; retain all recordings
