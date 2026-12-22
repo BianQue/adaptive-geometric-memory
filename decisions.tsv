@@ -97,3 +97,4 @@ ts	phase	decision	why	evidence	result
 2026-12-22T22:14:44.887011+08:00	V35	Test three predictors after common prefix	Strong reservoir B contrast did not clear all adjusted bounds	volume_results/v35/tests.csv	No family met gate; check another plant
 2026-12-22T22:14:44.887011+08:00	V36	Keep 20 ms simulation contract	No late receipt in 3200 calls, no rollback invoked	volume_results/v36/ticks.csv	Failed primary; no equivalence claim
 2026-12-22T22:14:44.887011+08:00	V38	Bound positions against a planner replanning on its own trajectory	Quantization gives finite reachable proposals	PREDICT.md	Locked before diagnostic on existing traces
+2026-12-22T22:16:18.514140+08:00	V38–39	Box coverage poor despite positive comparison	Retain correlation by splitting initial offset histories	volume_results/v38/summary.csv; PREDICT.md	Retrospective follow-up; branch cap fixed before run
