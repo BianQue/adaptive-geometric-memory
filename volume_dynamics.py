@@ -60,11 +60,12 @@ def run_episode(
     *,
     timed_edits=False,
     rollback=False,
+    scheduler=None,
 ):
     d = mj.MjData(model)
     d.qpos[:] = START * 0.1
     world = Tunnel(seed, "moving")
-    geo = Geometry(method)
+    geo = Geometry(method) if scheduler is None else scheduler
     last = np.zeros(3, int)
     log = []
     for tick in range(95):
@@ -79,12 +80,14 @@ def run_episode(
             snapshot = geo.occ.copy(), geo.store.copy(), geo.valid.copy()
         start = time.perf_counter_ns()
         dist, n = geo.query(pos, obs)
-        proposal = choose(dist)
+        proposal = choose(dist) if dist is not None else None
         elapsed = time.perf_counter_ns() - start
         late = (
             bool(budget and elapsed > budget * 1000) if forced is None else forced[tick]
         )
-        if timed_edits:
+        if scheduler is not None:
+            late = dist is None
+        elif timed_edits:
             late = bool(tick and late)
         elif intervention is not None:
             late = intervention.deliver(tick, dist, n)
@@ -109,7 +112,7 @@ def run_episode(
             [
                 tick,
                 *pos,
-                *proposal,
+                *(proposal if proposal is not None else [None] * 3),
                 *cmd,
                 int(late),
                 elapsed,
@@ -118,7 +121,9 @@ def run_episode(
                 *d.qvel,
                 int(contact),
                 int(goal),
-                hashlib.blake2b(dist, digest_size=16).hexdigest(),
+                hashlib.blake2b(dist, digest_size=16).hexdigest()
+                if dist is not None
+                else None,
             ]
         )
         if goal or contact:
