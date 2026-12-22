@@ -82,3 +82,4 @@ ts	phase	decision	why	evidence	result
 2026-12-22T20:15:51.998511+08:00	V25	Novel placement 13 vs 15, reversed 17 vs 17	Reject transfer; report specified-clock replication and timeout costs	volume_results/unseen/tests.csv	Separate choice from control outcomes
 2026-12-22T20:18:10.743352+08:00	V24–25 post hoc	Model choice can differ without a changed command	Count only first command differences and final outcome classes	volume_results/divergence/summary.csv	No inference from unpaired views after divergence
 2026-12-22T20:20:55.831058+08:00	V26 post hoc	Known-library success failed to transfer	Compare blind, local and branch-informed possibility on archived pairs	volume_results/pair/summary.csv	Both complete hypothetical trajectories supplied; no new sample
+2026-12-22T21:06:33.723281+08:00	V27–28	Known candidate set failed V25	Lock online motion and recorded block feedback gates before scoring	MOTION.md	Raw data local only
