@@ -24,12 +24,14 @@ def solver(src):
     return mod.NRLS_stable
 
 
-def train():
-    torch.manual_seed(44001)
+def train(init=44001, train_start=440000):
+    torch.manual_seed(init)
     net = torch.nn.Sequential(
         torch.nn.Linear(8, 8), torch.nn.Tanh(), torch.nn.Linear(8, 1)
     )
-    z = torch.tensor(target(range(440000, 440016), "sham")[1].T, dtype=torch.float32)
+    z = torch.tensor(
+        target(range(train_start, train_start + 16), "sham")[1].T, dtype=torch.float32
+    )
     inputs = z.unfold(1, 8, 1)[:, :-4, :].reshape(-1, 8)
     labels = z[:, 11:].reshape(-1, 1)
     opt = torch.optim.Adam(net.parameters(), lr=0.01)
