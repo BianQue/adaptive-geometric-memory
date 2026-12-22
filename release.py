@@ -21,8 +21,8 @@ def package():
     sources += [
         p for p in Path("planner_analysis").glob("*") if p.suffix in {".csv", ".svg"}
     ]
-    sources.append(Path("volume.rs"))
-    sources += [p for p in Path("volume_results").rglob("*") if p.suffix in {".csv", ".json", ".gz", ".svg"}]
+    sources.extend([Path("volume.rs"), Path("occupancy.rs")])
+    sources += [p for p in Path("volume_results").rglob("*") if p.suffix in {".csv", ".json", ".gz", ".svg", ".txt"}]
     bundle = Path("geometric-memory.zip")
     with ZipFile(bundle, "w", compression=ZIP_DEFLATED) as zipfile:
         for p in sorted(sources):
