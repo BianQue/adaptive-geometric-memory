@@ -90,7 +90,7 @@ class Geometry:
                 int(c + lo),
                 int(e + lo * Y * 8) if e else 0,
                 self.points.ctypes.data,
-                LEN,
+                len(self.points),
                 self.output.ctypes.data,
             )
             return self.output, builds

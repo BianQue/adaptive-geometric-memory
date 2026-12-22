@@ -59,6 +59,7 @@ def run_episode(
     intervention=None,
     *,
     timed_edits=False,
+    rollback=False,
 ):
     d = mj.MjData(model)
     d.qpos[:] = START * 0.1
@@ -74,6 +75,8 @@ def run_episode(
         obs = mask[x - 4 : x + 19].copy()
         if intervention is not None:
             intervention.observe(tick, pos, obs)
+        if rollback:
+            snapshot = geo.occ.copy(), geo.store.copy(), geo.valid.copy()
         start = time.perf_counter_ns()
         dist, n = geo.query(pos, obs)
         proposal = choose(dist)
@@ -85,6 +88,8 @@ def run_episode(
             late = bool(tick and late)
         elif intervention is not None:
             late = intervention.deliver(tick, dist, n)
+        if rollback and late:
+            geo.occ[:], geo.store[:], geo.valid[:] = snapshot
         cmd = (
             proposal
             if not late
