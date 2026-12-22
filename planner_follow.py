@@ -2,7 +2,8 @@ import csv
 
 from planner_audit import audit
 from planner_data import ROOT, SITES, prepare
-from planner_run import OUT, measure, save, summarize
+from planner_run import measure, save, summarize
+from pathlib import Path
 
 
 def run(out, reps=7):
@@ -73,4 +74,4 @@ def run(out, reps=7):
 
 
 if __name__ == "__main__":
-    run(OUT / "follow")
+    run(Path("rerun/planner/follow"))
