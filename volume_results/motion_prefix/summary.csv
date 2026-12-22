@@ -1,0 +1,10 @@
+case,mode,placed,hit,timeout,at_risk,prediction_diff,action_diff
+matched,continued,19,27,2,41,0,0
+matched,frozen,17,31,0,41,41,31
+matched,cumulative,21,27,0,41,41,26
+novel,continued,12,31,5,41,0,0
+novel,frozen,14,32,2,41,41,36
+novel,cumulative,13,33,2,41,41,27
+reversed,continued,11,34,3,42,0,0
+reversed,frozen,17,28,3,42,42,38
+reversed,cumulative,15,30,3,42,42,31

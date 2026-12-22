@@ -1,4 +1,15 @@
-# How geometric memory loses and recovers control updates
+# Geometric computation and feedback
+
+[Control paper (10 pages)](control.pdf) · [Dynamics paper (7 pages)](inference.pdf) · [Reproduction and evidence](SPLIT.md) · [Review response](REVIEW.md) · [Original 26-page archive](manuscript.pdf)
+
+两篇独立研究稿。主稿研究几何计算如何产生控制超期，第二篇研究给定运动先验和变速后继续学习的区别。录像来自真实相机，软件决策没有改变相机的视角，尚未完成硬件在环验证。
+
+- **Computation.** The simulated contact ordering reverses with the site of intervention and the write policy. The wall-time prediction failed. In a separate 3D voxel implementation the extra cost of exterior edits did not cause a single late incremental action. See [service protocol](SERVICE.md) and [mixed pairs](volume_results/paired_diagnostics/mixed.csv).
+- **Inference.** Learning beat simple extrapolation in V27, but continuing to fit after a common history did not beat freezing in V33. See [motion protocol](MOTION.md) and [sham-adjusted comparisons](volume_results/motion_prefix/tests.csv).
+
+These are research drafts. The chronological archive below includes failed predictions and earlier research directions. Its original PDF is unchanged.
+
+## Archive through V26
 
 [Research draft](manuscript.pdf) · [Typst](manuscript.typ) · [Design and follow-ups](VOLUME.md) · [Results](volume_results/) · [Reviews](REVIEW.md) · [Decision log](decisions.tsv)
 
