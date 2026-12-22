@@ -64,7 +64,7 @@ def frames(data, first, variant="main"):
     base, poses, ranges, angles = data
     origin = base[first + 7]
     grid = np.full(W * W, int(variant == "unknown"), np.uint8)
-    for k in range(first, first + (64 if variant == "long" else 20)):
+    for k in range(first, first + {"long": 64, "runtime": 32}.get(variant, 20)):
         x, y, a = poses[k]
         sx, sy = (np.array([x, y]) - origin) * 20 + 128
         distances = ranges[k]
@@ -103,10 +103,14 @@ def prepare(site, variant="main"):
     p = ROOT / (name + ".bin")
     counts = []
     with p.open("wb") as f:
-        starts=np.linspace(0,n-20,12,dtype=int)
-        if variant=="long":
-            assert (np.diff(starts)>=84).all()
-            starts=starts[:-1]+20
+        starts = np.linspace(0, n - 20, 12, dtype=int)
+        if variant == "long":
+            assert (np.diff(starts) >= 84).all()
+            starts = starts[:-1] + 20
+        if variant == "runtime":
+            offset = 20 if site == "intel" else 84
+            assert site != "mit" and (np.diff(starts) >= offset + 32).all()
+            starts = starts[:-1] + offset
         for first in starts:
             samples = list(frames(data, first, variant))
             counts.append(len(samples))

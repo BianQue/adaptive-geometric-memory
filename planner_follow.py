@@ -1,9 +1,9 @@
 import csv
+from pathlib import Path
 
 from planner_audit import audit
 from planner_data import ROOT, SITES, prepare
 from planner_run import measure, save, summarize
-from pathlib import Path
 
 
 def run(out, reps=7):
