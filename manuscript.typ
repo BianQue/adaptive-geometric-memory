@@ -1,4 +1,4 @@
-#set document(title: "How a geometry cache turns observation changes into missed commands", author: "Research draft")
+#set document(title: "How geometric memory loses and recovers control updates", author: "Research draft")
 #let navy = rgb("#16344a")
 #let sea = rgb("#007664")
 #set page(paper: "a4", margin: (x: 23mm, top: 24mm, bottom: 22mm),
@@ -19,10 +19,10 @@
 #let tab = table.with(inset:5pt, stroke:(x,y)=>(bottom:0.4pt+rgb("#ced8df")),fill:(x,y)=>if y==0 {rgb("#eaf1f4")})
 #text(9pt,fill:sea,weight:"bold")[COMPUTATIONAL ROBOTICS   /   RESEARCH ARTICLE   /   NOT PEER REVIEWED]
 #v(3mm)
-#text(23pt,fill:navy,weight:"bold")[How a geometry cache turns observation changes into missed commands]
+#text(23pt,fill:navy,weight:"bold")[How geometric memory loses and recovers control updates]
 #v(2mm)
 
-*Abstract.* A change to a map can leave every requested distance unchanged yet alter a robot’s motion through the work it triggers. We studied this mechanism in a three-dimensional feedback simulation. When we suppressed six commands directly, clustered omissions produced more runs with contact than spaced omissions (33 versus 16 of 192 matched layouts). When we instead edited remote observations on those same schedules and withheld commands above a fixed refresh count, the ordering reversed (13 versus 31). For the specified edits, a transition bound predicted every overloaded cycle of the full-plane cache. Validating only rows within reach of current queries reduced the spaced condition to 14 contacts, equal in count to the unperturbed control. Separately, caching reduced measured decision time by 57.6% versus rebuilding on a moving-gate workload, but failed our joint completion and contact criterion. The reversal establishes a mechanism under a constructed workload and a count threshold. It does not establish a safety benefit on a robot or a correspondence between counts and hardware deadlines.
+*Abstract.* A remote observation edit can preserve every requested distance but change motion by delaying control. We scheduled six omissions directly or edited observations at the same times in a three-dimensional feedback simulation. Across 192 layouts, clustered and spaced omissions caused 33 and 16 contacts; the ordering reversed for edits when late computations retained their writes (13 and 31). On 128 new layouts, rolling back late writes reversed the ordering again. We derive a condition for permanent loss of delivery and a finite recovery bound for partial updates. With four transforms per cycle, retaining forward progress reduced contacts under clustered edits but increased them under spaced edits. Keeping a second version reduced contacts versus a single version on both schedules in a subsequent simulation. Our primary timing transfer test failed, and a local repair baseline was faster than query filtering on two recorded depth collections. These results isolate a dependency on update semantics under a constructed workload. They do not establish robot safety or hardware speedups for the bounded policies.
 
 #image("volume_results/delivery.svg",width:100%)
 #caption[*Figure 1 | The intervention site changes the ordering.* Each point represents the same 192 simulated layouts. Left, commands withheld across runs. Right, runs ending in contact. Direct omission suppresses commands on scheduled ticks. The other two arms perturb the observation instead. They deliver a command unless more than four planes need refreshing after initialization. Lines connect paired conditions, not a continuous time axis.]
@@ -50,6 +50,8 @@ We then fixed the transition prediction and comparison before generating 192 fur
 #caption[*Table 1 | V7 simulation.* Each row has 192 runs, including repeated layouts across conditions. Direct means a command intervention here, not the direct distance kernel. All misses repeat the last issued force. None of these rows uses wall-clock timing.]
 
 The primary full-plane spaced minus clustered contact difference was 9.38 percentage points (paired bootstrap 95% interval 5.21 to 14.06). Nineteen layouts had contact only under spacing and one only under clustering (two-sided exact test, $p=0.0000401$). Direct suppression reversed the contrast: 22 clustered-only and five spaced-only contacts. The post hoc difference between these two spaced-minus-clustered contrasts was 18.23 points (11.98 to 25.00). This is a total effect of changing where the disturbance enters. The realized number of misses differs by design.
+
+In the clustered and spaced full-plane arms, four and 26 runs ended before six triggers. Only 129/456 and 815/2,173 misses changed the applied force relative to the current proposal. For direct suppression the counts were 526/1,123 and 350/1,124. These quantities were reconstructed from clean geometry at recorded positions. Spacing, number of losses and effective changes in force all differ.
 
 #pagebreak()
 = Why changes rather than duration matter
@@ -141,6 +143,102 @@ All three median reductions exceeded 10%, but every pair of ranges overlapped, f
 Before V6 we applied the two six-trigger command schedules to 96 other layouts (V4). Replacing a command by zero force yielded 10 clustered vs one spaced contact; repeating force yielded 20 vs eight. The hypothesized interaction was 3.13 percentage points (−5.21 to 12.50), inconclusive. We then restricted the count experiments to repeated force. In V7 the direct control reproduced the ordering, but spacing observation edits caused more missed deliveries than grouping them. We do not infer that six isolated command losses are worse than six consecutive ones. We find that six isolated edits can cause *more than six* losses.
 
 #pagebreak()
+= Testing the transition rule against a clock
+
+V8 applied the V7 observation edits to 64 new layouts and retained all writes. After a free initial decision we compared measured query plus choice time against each of four inherited slices. At each slice and layout we randomized six conditions over five passes. We recorded the actual proposals, issued forces, distance digests and continuous states. The slice is a synthetic CPU allocation within the simulated 100 ms cycle. Neither observation nor physics was timed. Average system CPU utilization ranged from 27.6% to 34.9% across passes.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+[Slice],[Clean],[Clustered],[Spaced],[Difference in points (95%)],
+[70 µs],[96],[108],[141],[+10.31 (2.81 to 17.81)],
+[100 µs],[82],[85],[102],[+5.31 (−0.94 to 11.88)],
+[130 µs],[49],[48],[50],[+0.63 (−3.75 to 4.69)],
+[1,000 µs],[25],[25],[25],[0 (0 to 0)])]
+#caption[*Table 6 | Measured slices, full-plane contacts.* Each count is over 320 runs. Differences are spaced minus clustered, first averaging the five paired differences per layout. Intervals resample layouts and condition on the measured passes. They do not include uncertainty over future host load.]
+
+== The primary timing prediction failed
+At 100 µs, pass differences were +1.56, −4.69, +15.63, +1.56 and +12.50 points. The interval included zero and one pass reversed. We retain this test even though all five 70 µs differences were positive. In the spaced condition, 2,476 of 3,182 tag changes missed delivery versus 1,057 of 13,435 stable boundaries. The count rule held, yet a transition was neither necessary nor sufficient for a timing miss. Of 3,533 missed commands, 1,623 altered force. Envelope validation yielded 74 spaced contacts versus 102 for full planes (secondary difference 8.75 points, 2.19 to 15.63).
+
+Clean rebuild replay with the recorded delivery masks reproduced all 440,999 ticks, including commands, contacts and goals; continuous states agreed within $10^(-10)$. A separate dense distance transform checked 25,585 distinct layout, tick and rounded-position combinations. This tests invariance conditional on the mask. It does not predict the mask of a different machine.
+
+#pagebreak()
+= When filtering cannot save work
+
+== A structural negative control
+V9 used 16 disjoint adjacent pairs from each of 24 Bonn and eight Washington RGB-D sequences [10,11]. The files had been used in earlier archive studies. We verified the 1,024 input hashes and projected measured endpoints as in V3. After priming on the first frame, we timed the second decision including validation and choice, excluding projection. We averaged five-pass medians per pair with equal sequence weight. A compiled repair comparator locates the first and last changed rows, expands the output band by five, adds a five-row input halo and recomputes the affected band. It transforms the whole plane when the input band spans at least 40 rows. At distance cap six, rows beyond either halo cannot improve the minimum. The implementation passed 192 insertion, removal and band checks against dense transforms.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+[Source],[Full plane],[Envelope],[Band repair],[Rebuild],
+[Bonn],[50.59],[51.50],[46.55],[111.79],
+[Washington],[74.25],[73.52],[62.66],[106.49],
+[Remote edits],[89.02],[38.70],[55.51],[90.98],
+[Moving gates],[41.38],[41.01],[42.66],[105.06],
+[Moving clutter],[79.15],[81.74],[78.79],[88.74])]
+#caption[*Table 7 | V9 decision times in µs.* The final three rows use V5 controls, 63 subsequent views per seed. The envelope missed its 10% gain target on both recorded sources. These host measurements do not compare entire mapping systems.]
+
+The full and envelope methods refreshed exactly 1,551 planes on Bonn and 1,540 on Washington. We recognized after measuring that the comparison could not produce a skip. In grid units, retained depths are at most 18.5 and the absolute projection slope is at most 319.5/525. The rounded lateral offset cannot exceed 11; the comparison region extends 18 rows either way. At most 19 planes can contain hits. Absence of a 20-plane event here says nothing about how often remote edits occur in a wider map.
+
+== Restricting the directions
+V10 kept these pairs and used the leftmost, central or rightmost horizontal slope separately, with all vertical slopes (123 queries each). For the central direction the envelope cut counts to 1,194 and 1,483, respectively. Geometry alone took 27.69 versus 26.62 µs for repair on Bonn and 66.72 versus 54.89 on Washington. Repair had a lower mean for every tested direction on both collections. The archives supply observations, not outcomes of these hypothetical actions.
+
+#pagebreak()
+= When a map can no longer catch up
+
+V11 changed a single scheduling rule. At over four required transforms, every controller held the previous force. One kept all updates; the other rolled back the whole transaction. Both computed the proposal before deciding. These alternatives model write semantics, not preemptive execution. We crossed them with full and envelope validation in 128 new paired layouts. The edit phase was uniform and shared within each layout.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto),align:(left,right,right,right),
+[Validation and writes],[Intact],[Clustered],[Spaced],
+[Full, keep all],[6],[7],[18],
+[Full, roll back],[6],[95],[8],
+[Envelope, keep all],[6],[6],[6],
+[Envelope, roll back],[6],[17],[7])]
+#caption[*Table 8 | Contact by transaction rule.* Each cell contains 128 runs. The clustered minus spaced full-plane difference was −8.59 points (−13.28 to −3.91) with writes retained and +67.97 (59.38 to 75.78) with rollback. The paired interaction was 76.56 points (67.19 to 85.94).]
+
+== An absorbing failure of delivery
+Let $W$ be the width of the forward window and $b < W$ the refresh budget. Assume monotone forward travel, fixed window offsets, no prefetch and no cached plane beyond the furthest previously committed window. If the center has advanced $d$ cells since that commit, at least $min(d,W)$ current planes are new. When $d > b$, atomic rollback leaves that frontier unchanged. Every subsequent forward or stationary decision has the same obstruction by induction. This proves loss of delivery even if the disturbance ends. It does not imply contact: a held command can also reach the goal. Reversal, prefetch, a budget increase or a change of policy can invalidate the argument.
+
+Independent reconstruction of each stored plane from observation bytes found that 122 clustered full-plane rollback runs crossed this threshold; none regained delivery. Of these, 119 included a later or concurrent unedited tick in the blocked suffix, and 89 ended in contact. In spaced runs the maximum lag was two. The crossing count is a post-intervention diagnostic, not an estimate of the causal effect of crossing. The assigned comparison above retains all runs.
+
+#pagebreak()
+= Partial updates bound the loss of delivery
+
+V12 enforced a limit on actual transforms, rather than computing all answers and then withholding them. A cold start builds 23 planes. Subsequently, if more than four are dirty, discard builds none; the two partial policies build exactly four, taking the largest or smallest forward indices first. Each completed plane is immediately usable on future ticks. No command is proposed from an incomplete field. The complete proposal on such ticks in the archive is from later diagnostic replay.
+
+== A recovery bound
+Let $D_t$ count dirty planes before service. For a fixed tag, movement by at most one plane and changes to at most two overlapping gate planes create at most three additional dirty planes. Any policy refreshing $min(b,D_t)$ distinct dirty planes and preserving the others satisfies
+$ D_(t+1) <= max(0,D_t-b)+3. $
+More generally replace three by a change bound $a < b$. While overloaded the backlog falls by at least $b-a$ per stable boundary, so at most $ceil((W-b)/(b-a))$ consecutive misses can occur within a constant-tag run. For $W=23$, $b=4$ and $a=3$ this is 19. A short run can end before recovery. A tag switch can reset the backlog. This argument covers exact full-plane matching, not a stale answer or a prediction of elapsed time.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+[Schedule],[Policy],[Misses],[Longest run],[Contacts],
+[Clustered],[Discard],[2,111],[59],[95],
+[Clustered],[Front],[1,310],[12],[40],
+[Clustered],[Rear],[1,456],[15],[65],
+[Spaced],[Discard],[762],[1],[5],
+[Spaced],[Front],[1,500],[2],[12],
+[Spaced],[Rear],[1,562],[3],[15])]
+#caption[*Table 9 | Bounded service.* Each row has 128 layouts. Longest run is the maximum number of consecutive misses, including across tag switches. All intact arms had five contacts and no misses.]
+
+Front-first reduced clustered contact by 42.97 points versus discard (95% interval 34.38 to 51.56) and 19.53 versus rear (13.28 to 26.56). Under spacing it increased contact by 5.47 points versus discard (1.56 to 10.16). A controller can recover sooner from sustained changes yet make brief disturbances more costly by overwriting a version it will soon need again.
+
+#pagebreak()
+= What retaining an old version buys
+
+V13 compared four policies on 128 new layouts. Each keeps only the current 23 positions. The single-version policies discard incomplete work or preserve the four most forward dirty planes. Two other policies use the same four-transform limit but retain two distinct versions per position, refreshing from the front or rear. They compare exact occupancy bytes, promote a hit to most recent, and evict the least recently used version when necessary. No scheduler receives the schedule or tag. This distinguishes loss of a useful old version from lack of update progress.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+[Policy],[Misses C / S],[Contacts C / S],[Peak bytes C / S],[Checks C / S],
+[Discard],[2110 / 757],[96 / 5],[79488 / 79488],[102965 / 174024],
+[Front, one],[1343 / 1459],[46 / 15],[79488 / 79488],[146773 / 167723],
+[Front, two],[941 / 757],[26 / 5],[155520 / 120960],[167164 / 189044],
+[Rear, two],[985 / 757],[29 / 5],[138240 / 96768],[161500 / 181590])]
+#caption[*Table 10 | Version retention.* C and S denote clustered and spaced edits. Each cell compares 128 runs per schedule. Checks count plane comparisons. The maximum persistent payload is 23 or 46 versions of 3,456 bytes each, excluding allocator overhead, metadata and temporary arrays. Totals depend on termination. All intact arms had three contacts and no misses.]
+
+== Reversion and its price
+The joint criterion passed. Compared with discard, front-first retention of two versions reduced clustered contact by 54.69 points (95% paired interval 46.09 to 63.28) and had no observed increase on spaced trials. A tie on these layouts cannot establish non-inferiority. Against the same order with one version, the reductions were 15.63 points (9.38 to 22.66) and 7.81 points (3.13 to 12.50). At equal capacity, the front-minus-rear clustered interval included zero (−6.25 to 0.78 points). We cannot attribute the two-version result to front priority alone.
+
+The second slot supplied 7,737 older-version hits in the spaced front-first arm. Matching the discard contact count still cost 15,822 subsequent transforms versus 12,801 for discard, and 189,044 comparisons versus 174,024 over 8,066 ticks each. Alternating between just two byte patterns favors retention; a third distinct observation can evict the needed one. The transform budget excludes the additional comparisons. This is a workload-dependent tradeoff, not a wall-time comparison.
+
+#pagebreak()
 = Methods and inference
 
 == Planner and plant
@@ -148,8 +246,11 @@ The binary world contains 88 by 48 by 36 cells. Four gates at forward coordinate
 
 V1 starts at (6,24,18), allows 88 ticks and checks a swept segment against occupied centers within 1.5 cells. V2 and subsequent dynamics studies use 0.1 m cells, a 1 kg sphere of radius 0.115 m, three sliding axes, no gravity, damping 20 N s/m and 20 N times each requested component. The state advances ten 10 ms substeps per decision. Gates are repositioned instantaneously before each decision; contacts are sampled during integration and after the final update. Episodes end at first contact, 6.9 m forward position or 95 ticks. Grid rounding, gate faces and damping can produce contacts even with correct queries. These are discrete simulator events, not physical measurements or continuous collision guarantees.
 
+== Checking bounded service
+V11–V13 used the same circular phase design as V7 and repeated the preceding force on misses. For each trajectory we passed the miss mask to a clean, unrestricted simulation. We checked states, commands and outcomes, and checked clean query values with a dense transform. In V12 and V13 we checked delivered proposals and verified that missed ticks generated no proposal in the budgeted controller. We reconstructed updates from the underlying plane bytes using a separate routine. In V13 we also replayed the one-version policies with the V12 implementation. These checks share a simulator and do not independently validate contact dynamics.
+
 == Statistical units and locks
-We resample matched layouts with replacement 10,000 times for percentile intervals. Two-sided paired sign tests omit ties. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Other contrasts are descriptive. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395) and V7 (8800–8991); the scene generator is shared. These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
+We resample matched layouts with replacement 10,000 times for percentile intervals. Two-sided paired sign tests omit ties. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Later tests were locked sequentially after earlier outcomes. Intervals are per contrast, without correction for the research sequence. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395) V7 (8800–8991), V8 (10000–10063), V11 (12000–12127), V12 (14000–14127) and V13 (16000–16127); the scene generator is shared. These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
 
 #pagebreak()
 = Scope and reproducibility
@@ -158,13 +259,13 @@ We resample matched layouts with replacement 10,000 times for percentile interva
 Our geometry uses separable squared-distance transforms [1]. Voxblox, FIESTA and nvblox maintain three-dimensional fields [2–4]; EGO-Planner avoids computing a full field for local planning [5]. Our measurements compare exact implementations of one narrow query interface, not those complete systems. Control research already distinguishes missed-deadline patterns and actuator responses [6,7]. Our specific contribution is a testable mapping from a particular observation change to the command schedule and an experiment that changes the intervention site while preserving trigger times.
 
 == Limitations and falsifiers
-The proof relies on high overlap and synchronized edits across planes. Sparse uncorrelated noise, more dynamic objects, localized repair within planes or a scheduler that discards unfinished work can break the separation between three and twenty builds. Real workloads may never encounter these edits. The count model omits comparison cost; measured decision times do not validate that model as a hardware deadline. The geometry is small and densely backed. No high-resolution surface fusion, onboard processor or independently implemented robot controller was tested. A deployment claim would need paired runs with measured sensing and scheduling, contact instrumentation and independent scenes. Recorded depth alone cannot reveal which new views or contacts another action would produce.
+The transition proof relies on high overlap and synchronized edits across planes. Sparse uncorrelated noise, more dynamic objects, localized repair within planes or a scheduler that discards unfinished work can break the separation between three and twenty builds. Real workloads may never encounter these edits. The count model omits comparison cost; measured decision times do not validate that model as a hardware deadline. The geometry is small and densely backed. No high-resolution surface fusion, onboard processor or independently implemented robot controller was tested. A deployment claim would need paired runs with measured sensing and scheduling, contact instrumentation and independent scenes. Recorded depth alone cannot reveal which new views or contacts another action would produce.
 
 == Availability
-The accompanying repository provides the Rust and Python code, input digests, protocol amendments, measurements, trajectory records and verification commands. TUM recordings must be obtained separately. Automated independent reviews are documented in `REVIEW.md`. Human authorship, disclosures and journal submission are pending.
+The accompanying repository provides the Rust and Python code, input digests, protocol amendments, measurements, trajectory records and verification commands. TUM, Bonn and Washington recordings must be obtained separately. Automated independent reviews are documented in `REVIEW.md`. Human authorship, disclosures and journal submission are pending.
 
 == References
-#set text(size:9.5pt)
+#set text(size:8.7pt)
 #let ref(n,body) = block(below:4pt)[#text(fill:sea,weight:"bold")[#n.] #body]
 #ref(1)[Felzenszwalb, P. F. & Huttenlocher, D. P. Distance transforms of sampled functions. Theory of Computing 8, 415–428 (2012).]
 #ref(2)[Oleynikova, H. et al. Voxblox: Incremental 3D Euclidean Signed Distance Fields for On-Board MAV Planning. arXiv:1611.03631.]
@@ -175,3 +276,5 @@ The accompanying repository provides the Rust and Python code, input digests, pr
 #ref(7)[Vreman, N., Cervin, A. & Maggio, M. Stability and Performance Analysis of Control Systems Subject to Bursts of Deadline Misses. ECRTS (2021). doi:10.4230/LIPIcs.ECRTS.2021.15.]
 #ref(8)[Todorov, E., Erez, T. & Tassa, Y. MuJoCo: A physics engine for model-based control. IROS (2012). doi:10.1109/IROS.2012.6386109.]
 #ref(9)[Sturm, J. et al. A benchmark for the evaluation of RGB-D SLAM systems. IROS (2012). doi:10.1109/IROS.2012.6385773.]
+#ref(10)[Palazzolo, E. et al. ReFusion: 3D Reconstruction in Dynamic Environments for RGB-D Cameras Exploiting Residuals. IROS (2019). Bonn RGB-D Dynamic Dataset.]
+#ref(11)[Lai, K., Bo, L., Ren, X. & Fox, D. A Large-Scale Hierarchical Multi-View RGB-D Object Dataset. ICRA (2011). Washington RGB-D Scenes, v1.]

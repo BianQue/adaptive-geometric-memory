@@ -1,8 +1,10 @@
-# How a geometry cache turns observation changes into missed commands
+# How geometric memory loses and recovers control updates
 
 [Research draft](manuscript.pdf) · [Typst](manuscript.typ) · [Design and follow-ups](VOLUME.md) · [Results](volume_results/) · [Reviews](REVIEW.md) · [Decision log](decisions.tsv)
 
 三维净空查询可以保持完全一致，同时因更新成本改变仿真轨迹。在 192 个新布局中，直接丢弃命令时，集中和分散触发分别有 33 和 16 个布局发生接触。把相同时序施加到远处观测，在每步最多更新四个切片的模型中，普通缓存分别为 13 和 31 个。按查询范围验证时，两组都是 14 个。这个结果依赖模拟的更新上限。真实深度回放未通过稳定加速门槛，不能据此推断机器人安全收益。
+
+V8–V13 update: the 100 µs timing prediction failed. In the work-count model, rolling back writes reversed the schedule ordering. Partial updates bounded recovery but hurt under spaced edits. In 128 new simulated layouts (V13), two versions versus one with the same front-first service reduced contacts from 46 to 26 under clustered edits and 15 to 5 under spaced edits. Capacity doubled. This result concerns scheduled edits and counted transforms, not physical deadlines. See [V13 counts](volume_results/versions/summary.csv), [paired contrasts](volume_results/versions/tests.csv) and [V8 clock](volume_results/latency/tests.csv).
 
 ![Matched command and observation interventions](volume_results/delivery.svg)
 
@@ -21,7 +23,7 @@ rustc --edition 2021 --crate-type cdylib -O volume.rs -o rerun/field.dll
 .venv/Scripts/python.exe typeset.py
 ```
 
-The short audit verifies archived digests and regenerates key tables including the transition test. `--full` additionally checks the V1 stored traces against a dense distance transform, replays V2 with the original delivery events and regenerates V4, V6 and V7. These are deterministic checks on a fixed software stack, not independent timing trials. `--figures` regenerates the figure and descriptive tables in place. Use a new output directory per new run. The timing experiments below are separate from the archive check.
+The short audit verifies archived digests and regenerates key tables including the transition test. `--full` additionally checks the V1 stored traces against a dense distance transform, replays V2 with the original delivery events and regenerates V4, V6, V7, V11, V12 and V13 and replays V8 delivery masks. These are deterministic checks on a fixed software stack, not independent timing trials. `--figures` regenerates the figure and descriptive tables in place. Use a new output directory per new run. The timing experiments below are separate from the archive check.
 
 ```powershell
 .venv/Scripts/python.exe volume_run.py rerun/new-v1
@@ -30,6 +32,30 @@ The short audit verifies archived digests and regenerates key tables including t
 .venv/Scripts/python.exe volume_dynamics_verify.py rerun/new-v2 rerun/check-v2
 .venv/Scripts/python.exe volume_roi.py rerun/new-v5
 ```
+
+### Follow-up experiments
+
+```powershell
+.venv/Scripts/python.exe volume_report.py --followup
+.venv/Scripts/python.exe volume_report.py --followup --full
+.venv/Scripts/python.exe volume_clock.py rerun/new-clock
+.venv/Scripts/python.exe volume_clock_check.py rerun/new-clock rerun/new-clock-analysis --replay
+.venv/Scripts/python.exe volume_commit.py rerun/new-commit
+.venv/Scripts/python.exe volume_partial.py rerun/new-partial
+.venv/Scripts/python.exe volume_versions.py rerun/new-versions
+```
+
+The follow-up audit checks stored V8–V13 tables and reconstructs plane states, write masks and version occupancy. Adding `--full` replays V8 and regenerates V11–V13 in isolation. These commands need the current Rust library. For raw V9–V10 timing runs first obtain the 32 collections via `workload_data.py` as described below. Run `volume_repair.py rerun/new-repair` and `volume_fan.py rerun/new-fan`. Fan checks the supplied depth manifest and invariant full counts against the archived V9 data. The 512 pairs revisit archive inputs; neither timing experiment uses actual robot actions. V9 times geometry plus choice; V10 times geometry alone. The camera projection covers only a subset of the window. The fixed full fan cannot skip any projected changes.
+
+| Protocol lock | Input and output |
+| --- | --- |
+| V8 `eef5e51` | `clock/` recorded ticks and host; `latency/` derived statistics and reconstructed V7 effective changes |
+| V9 `91bfbf9` | `repair/` compiled band repair, same old data and synthetic controls |
+| V10 and V11 `ebba631` | `fan/` restricted directions; `commit/` rollback and frontier reconstruction |
+| V12 `4d038fd` | `partial/` maximum four actual plane transforms after initialization |
+| V13 `060cff1` | `versions/` one/two distinct occupancy versions per active position |
+
+For V12–13, `px,py,pz` and `digest` on missed ticks are unrestricted shadow values computed afterwards. `ax,ay,az` are issued commands. `mask` encodes selected writes relative to the current window. `peak` and `capacity` count persistent occupancy and transformed bytes, excluding metadata and temporaries. Transform counts exclude the cold start. Later audit scripts do not change earlier timing records.
 
 V3 requires the separately supplied TUM RGB-D desk, plant and cabinet recordings. Use `tum.py` after creating `data/`, then `volume_depth.py rerun/new-v3`. See `expanded/desk.sha256` and `expanded/transfer.sha256`. Only frame hashes and derived measurements are distributed. This is camera-relative endpoint projection with nominal intrinsics, not calibrated navigation or robot intervention.
 

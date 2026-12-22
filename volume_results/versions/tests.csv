@@ -1,0 +1,10 @@
+case,contrast,mean,lo,hi,positive,negative
+intact,front2-discard,0.0,0.0,0.0,0,0
+intact,front2-front,0.0,0.0,0.0,0,0
+intact,front2-rear2,0.0,0.0,0.0,0,0
+burst,front2-discard,-0.546875,-0.6328125,-0.4609375,0,70
+burst,front2-front,-0.15625,-0.2265625,-0.09375,1,21
+burst,front2-rear2,-0.0234375,-0.0625,0.0078125,1,4
+spaced,front2-discard,0.0,0.0,0.0,0,0
+spaced,front2-front,-0.078125,-0.125,-0.03125,0,10
+spaced,front2-rear2,0.0,0.0,0.0,0,0

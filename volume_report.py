@@ -178,6 +178,7 @@ def audit(out):
         else:
             mod.summarize(src / ("trial.csv" if s == "bridge" else "runs.csv"), p)
     volume_roi.reveal()
+    followup_audit(out)
     contrasts(out)
     for p in out.rglob("*.csv"):
         ref = ROOT / p.relative_to(out)
@@ -188,6 +189,65 @@ def audit(out):
         == "aa56d121f9f26493b2ba995e79c3f887fd8d3fb9f3c83d6f0ed15b7d3353c1a5"
     )
     print("Verified stored summaries, original metric digest and delayed reveal")
+
+
+def followup_audit(out):
+    import volume_clock_check
+    import volume_commit
+    import volume_fan
+    import volume_frontier
+    import volume_partial
+    import volume_repair
+    import volume_versions
+
+    volume_clock_check.summarize(ROOT / "clock", out / "latency")
+    volume_clock_check.exposure(ROOT / "transition", out / "latency")
+    volume_repair.repair_check()
+    for name, mod in [
+        ("repair", volume_repair),
+        ("fan", volume_fan),
+        ("commit", volume_commit),
+        ("partial", volume_partial),
+        ("versions", volume_versions),
+    ]:
+        dest = out / name
+        dest.mkdir()
+        mod.summary(ROOT / name, dest)
+    volume_frontier.check(ROOT / "commit", out / "commit")
+    for p in out.rglob("*.csv"):
+        if p.parent.name in {
+            "repair",
+            "fan",
+            "commit",
+            "partial",
+            "versions",
+            "latency",
+        }:
+            assert p.read_bytes() == (ROOT / p.relative_to(out)).read_bytes(), p
+    print("Verified V8–V13 archived tables, refresh masks and version accounting")
+
+
+def replay_new(out):
+    import volume_clock_check
+    import volume_commit
+    import volume_partial
+
+    volume_clock_check.replay(ROOT / "clock")
+    for name in ("commit", "partial", "versions"):
+        dest = out / ("rerun-" + name)
+        if name == "commit":
+            volume_commit.run(dest)
+        else:
+            volume_partial.run(dest, versions=name == "versions")
+        for p in dest.iterdir():
+            archived = ROOT / name / p.name
+            if p.suffix == ".gz":
+                assert gzip.decompress(p.read_bytes()) == gzip.decompress(
+                    archived.read_bytes()
+                ), p
+            else:
+                assert p.read_bytes() == archived.read_bytes(), p
+    print("Checked V8 delivery replay and regenerated V11–13 deterministic records")
 
 
 def replay(out):
@@ -229,6 +289,11 @@ if __name__ == "__main__":
         figure(ROOT)
     else:
         work = Path(tempfile.mkdtemp(prefix="volume-", dir="rerun"))
-        audit(work)
+        if "--followup" in sys.argv:
+            followup_audit(work)
+        else:
+            audit(work)
         if "--full" in sys.argv:
-            replay(work)
+            if "--followup" not in sys.argv:
+                replay(work)
+            replay_new(work)
