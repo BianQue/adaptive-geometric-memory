@@ -126,3 +126,7 @@ The clock experiment crossed actual and assumed changes. All ordinary and notice
 ## V24–25: terminal results and action divergence
 
 In a post hoc paired trace check, 42 novel runs selected the second clock, 37 diverged in action from ordinary, and 17 changed terminal category. Under reversal the counts were 12, 5 and 0. We verified matching positions, payloads and accumulated losses through the first differing command. Later observations depend on the path. The two supplied schedules do not estimate a general motion model. V24 passes its local gate, V25 fails out of family. This post hoc comparison changes no primary tests.
+
+## Independent automated audit of V23–25 and author response
+
+The reviewer reconstructed 82,334 ticks from 1,152 episodes, all 48 contrasts, fitted tracks, contacts and feasibility. Verdict: major revision. The selector knows a substantial prior, including shelf assignment, possible change time, rates and the motion family. Of 47 eligible changes, selection happened at tick 19 in 30 V24 and 26 V25 runs. Seven of 31 later-switch V25 layouts raised a premature alarm in the novel and reversed worlds. An exploratory reviewer replay using only the first band for choice, retaining both for prediction, yielded 27 V24 speed placements and 24 V25 speed placements. No necessity of joint evidence is established. These timing and single-band sensitivities are reviewer findings, not locked primary outcomes. V26 is an author-side post hoc upper bound on the same V25 inputs, not another transfer study.

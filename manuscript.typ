@@ -308,7 +308,8 @@ With the shortcut, the primary higher-resolution difference was −4.69 points (
 [V22],[Forecast transfer],[Failed after a phase speed change.],
 [V23],[Correct clock notification],[Passed with externally supplied rates.],
 [V24],[Select from two known clocks],[Passed in the specified family.],
-[V25],[Unseen rates and switch times],[Failed in both new conditions.])]
+[V25],[Unseen rates and switch times],[Failed in both new conditions.],
+[V26],[Information upper bound],[Post hoc; two complete schedules supplied.])]
 #caption[*Table 13 | Decision record.* A pass refers only to the named local protocol. Later hypotheses used earlier findings. Neither successes nor failures are independent votes for a general algorithm.]
 
 Exact geometry, timely delivery and task completion require separate tests. The service proof addresses delivery under bounded changes; it does not imply task completion.
@@ -468,6 +469,26 @@ On the V24 specified change the selector gained 37.50 placement points (22.92 to
 V25 kept both candidates fixed. New worlds switch after a tick drawn from 11–30. Speeds are uniform over 1.2–1.9 and 0.45–0.85, then exchanged between shelves in the paired reversed world. The novel placement contrast was −4.17 points (−16.67 to 8.33); contact differed by −4.17 (−20.83 to 12.50). Reversal gave identical paired terminal categories despite 12 runs selecting the alternative. The transfer gate failed. With foresight 43 and 46 of 48 tasks respectively were feasible. The specified change still gave a 35.42-point placement gain (18.75 to 50.00). Choosing between known alternatives did not demonstrate general adaptation.
 
 In a post hoc paired trace check, 42 novel runs selected the second clock, 37 diverged in action from ordinary, and 17 changed terminal category. Under reversal the counts were 12, 5 and 0. We verified matching positions, payloads and accumulated losses through the first differing command. Later observations depend on the path.
+
+#pagebreak()
+= What could a local observer distinguish?
+
+V26 reuses V25. Suppose the planner knows two complete possible sequences of maps, but not which is real. Could one policy place the load in both worlds? This is a stronger success criterion than an average over two trials and supplies vastly more prior information than our selector. We pair the original clock with the specified change, and the novel clock with its reversal. All 48 layouts remain in each row.
+
+== A finite-horizon test
+Work backward with two sets of states, for an empty and a loaded gripper. A predecessor must survive the present obstacle update, then legally wait or move to a surviving successor. Arrival at pickup forces expansion and transition to the loaded state. Reaching placement while loaded terminates successfully. At the horizon no unfinished state wins. Let $W_t^i$ denote the winning states if the true branch $i$ is given, and $J_t$ those from which a single policy wins both.
+
+A state is revealing if the two predicted local occupancy cubes differ. At a revealing state the policy can choose separately, so membership in both individual winning sets is necessary and sufficient. At an unrevealing state the policy must take one common action, valid against the union of both obstacle masks, into a joint winning successor. Induction on remaining time proves the recursion: equal observed histories require the same action until revelation, and a distinguishing observation permits separate continuation policies. With no observations the union test applies throughout. At radius zero, any difference at the gripper centre already blocks one branch.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto,auto,auto),align:(left,right,right,right,right,right,right),
+[Pair],[Blind],[Radius 1],[2],[4],[8],[Informed],
+[Specified],[44],[44],[44],[44],[44],[44],
+[Novel / reverse],[39],[41],[41],[41],[41],[41])]
+#caption[*Table 21 | Pairs admitting guaranteed placement.* The informed column requires individual feasibility in both worlds. A forward search checked reachability of a revealing state with two valid continuations. Radius zero matched blind throughout.]
+
+All 44 jointly feasible specified pairs admitted one common path. Of 41 individually feasible novel versus reversed pairs, 39 did. The other two required feedback: observing even the immediate neighbourhood allowed separate continuations. On these samples radius one achieved the informed count. This decomposition concerns exact knowledge of two possible worlds. It cannot identify the cause of a particular learned or fitted policy’s failure.
+
+An independent audit also found that, among 47 eligible speed trials per cohort, only 30 in V24 and 26 in V25 selected the second schedule at tick 19. One-band selection nearly reproduced both placement totals. Neither immediate detection nor the necessity of combining both bands follows from the endpoint gains.
 
 #pagebreak()
 = Methods and inference

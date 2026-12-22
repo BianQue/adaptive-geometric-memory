@@ -22,6 +22,8 @@ V24–25: a two-clock selector increased placements from 10 to 28 of 48 when the
 
 [Post hoc first action comparison](volume_results/divergence/summary.csv) counts selector vs ordinary differences once per layout and regime. `first = -1` means identical actions throughout.
 
+V26 reuses the V25 worlds. [Pairwise upper bounds](volume_results/pair/summary.csv) require a single policy that succeeds under both candidate trajectories, given their complete hypothetical futures. This is a post hoc feasibility calculation. Regenerate with `python volume_pair.py rerun/pair` and compare both CSV files to `volume_results/pair/`.
+
 ![Matched command and observation interventions](volume_results/delivery.svg)
 
 ### Reproduce the 3D experiments
