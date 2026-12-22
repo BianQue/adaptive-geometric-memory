@@ -27,7 +27,7 @@ class Row:
         self.rhs = np.zeros(2)
         self.count = 0
 
-    def update(self, t, visible, positive, mode):
+    def update(self, t, visible, positive, mode, fit=True):
         if not visible.any():
             return
         prior = self.history[-1][1] + 10 if self.history else 10
@@ -40,7 +40,7 @@ class Row:
 
         z = min(range(5, 16), key=rank) - 10
         self.history.append((t, z))
-        if len(self.history) >= 3 and self.history[-3][0] == t - 2:
+        if fit and len(self.history) >= 3 and self.history[-3][0] == t - 2:
             vec = np.array([self.history[-2][1], self.history[-3][1]], float)
             discount = 0.85 if mode == "ar" else 1.0
             self.gram = discount * self.gram + np.outer(vec, vec)
@@ -70,12 +70,12 @@ class Row:
         return trace[t - time :]
 
 
-def make_blocks(t, obs, visible, load, rows, mode):
+def make_blocks(t, obs, visible, load, rows, mode, fit=True):
     steps = min(60, 100 - t)
     current = bits(obs)
     forecasts = []
     for row, x in zip(rows, BANDS, strict=True):
-        row.update(t, visible.any(0)[:, x], obs.any(0)[:, x], mode)
+        row.update(t, visible.any(0)[:, x], obs.any(0)[:, x], mode, fit)
         forecasts.append(row.predict(t, steps, mode))
     blocks = [inflate(current, load)]
     for h in range(1, steps):
@@ -87,7 +87,7 @@ def make_blocks(t, obs, visible, load, rows, mode):
     return blocks
 
 
-def episode(raw, pick, place, mode, verify=False):
+def episode(raw, pick, place, mode, verify=False, *, intervention=None):
     p, load = START, False
     rows = [Row(), Row()]
     if mode == "auto":
@@ -124,7 +124,14 @@ def episode(raw, pick, place, mode, verify=False):
                             block |= MASK[j][int(LIB[r[7], j, idx, t + h])]
                     blocks.append(inflate(block, load))
             else:
-                blocks = make_blocks(t, obs, vis, load, rows, mode)
+                active, fit = mode, True
+                if intervention is not None:
+                    switch, policy = intervention
+                    if t > switch:
+                        fit = policy != "frozen"
+                        if policy == "cumulative":
+                            active = "cumulative"
+                blocks = make_blocks(t, obs, vis, load, rows, active, fit)
             q = place if load else pick
             i, length = temporal(p, q, blocks)
             if verify:
@@ -164,7 +171,21 @@ def run(out):
     with gzip.open(out / "trace.csv.gz", "wt", newline="") as f:
         wr = csv.writer(f, lineterminator="\n")
         wr.writerow(
-            ["seed", "case", "mode", "tick", "pos", "load", "step", "length", "prediction", "fitted", "pre", "hit", "placed"]
+            [
+                "seed",
+                "case",
+                "mode",
+                "tick",
+                "pos",
+                "load",
+                "step",
+                "length",
+                "prediction",
+                "fitted",
+                "pre",
+                "hit",
+                "placed",
+            ]
         )
         for s, c in itertools.product(SEEDS, CASES):
             w = Shelf(s)
