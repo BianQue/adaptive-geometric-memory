@@ -85,3 +85,6 @@ ts	phase	decision	why	evidence	result
 2026-12-22T21:06:33.723281+08:00	V27–28	Known candidate set failed V25	Lock online motion and recorded block feedback gates before scoring	MOTION.md	Raw data local only
 2026-12-22T21:20:08.024436+08:00	V29	Zero pure remote transitions in 632 pairs	Do not conflate area and history effects	volume_results/service/summary.csv	Primary failed; V27 and V28 code lock before scoring
 2026-12-22T21:24:08.987969+08:00	V27–31	AR passes vs simple controls; V28 starves 123 blocks; natural remote exposure absent	Lock previous-state intervention and oldest reservation on next 160 frames	SERVICE.md; MOTION.md	No time retuning; paired outcomes
+2026-12-22T21:32:51.952305+08:00	V30	Matched exterior history changes action in 3 of 4 recordings	Full misses on seven pairs per pass; one target already reached	volume_results/control_pairs/summary.csv	Primary failed; zero fixed-period misses
+2026-12-22T21:32:51.952305+08:00	V31	Oldest reservation bounds age but hurts walking_xyz vs greedy	Keep both locked comparisons	volume_results/coverage_check/summary.csv	Primary failed; cyclic beaten on four suffixes
+2026-12-22T21:32:51.952305+08:00	V32	Allow local changes in both histories	Test extra exterior work in a different 3D mapper with moving dependency region	SERVICE.md	Lock before scoring; frames 320..639
