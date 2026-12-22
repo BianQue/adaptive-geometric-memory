@@ -49,7 +49,20 @@ class Intervals:
         return Intervals(self.q[i], self.left[i], self.right[i], self.size)
 
 
+def validate_depth(z):
+    if (
+        z.dtype != np.uint16
+        or z.ndim != 2
+        or any(n % 16 for n in z.shape)
+        or z.max() >= LIMIT
+    ):
+        raise ValueError("Expected a tile-aligned 15-bit depth raster")
+
+
 def trace(z, questions, bits=6):
+    validate_depth(z)
+    if any(q.reach < 0 or q.reach >= LIMIT - 1 for q in questions):
+        raise ValueError("Threshold outside supported range")
     y, x, r, t = np.array([(q.y, q.x, q.radius, q.reach) for q in questions]).T
     n = (max(r) + 15) // 16
     dy, dx = np.mgrid[-n : n + 1, -n : n + 1].reshape(2, -1)
@@ -143,6 +156,7 @@ def uniform(lo, hi, bins):
 
 
 def pack(z, edges, bits=6):
+    validate_depth(z)
     v = cells(z, 8, 8)
     width = max(1, (len(edges) - 2).bit_length() + bits)
     if width > 16 or bits not in (0, 2, 4, 6):

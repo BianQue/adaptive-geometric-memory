@@ -1,0 +1,21 @@
+{
+  "python": "3.12.12",
+  "numpy": "2.5.5",
+  "scope": "same host, new output folder; timing excluded",
+  "matches": {
+    "annotations.csv": "11405b5709dbea497f4da2e0a2d5f289ba9db3b2965fdc28c6b68e807203b12a",
+    "audit.csv": "429378729997c50ec87b65a718a11f089bfb414ba3e20a0af48c7547e6146445",
+    "ceiling.csv": "c1d423c76d5e9cfdafbfbb2fd9c3c71f65455d7c961b1a8088b2cce89e047277",
+    "contrasts.csv": "f1f72c085bd58c942cfd8220d464fed48a3063becca1df4b3cbf67fe6d6c8da7",
+    "floor.csv": "48cf4c1d9cbcd4d1760ad3669396f650edd2e73f4973ebce9b745aabe600e502",
+    "frames.csv": "e908b8d6d1fea0fd5d845777e00792fa460985d778025a14a30672be9af24935",
+    "precision.csv": "4c9399fb3bde5424535fae71100df3dc656373123f028e09d76c8a025b8bda85",
+    "repeat.csv": "a54d8c9373aa3da84084a48eb3d3254f76e28e1bf9c4e2e5b8b85390d96688a3",
+    "summary.csv": "37df8eb4527f6066709419e7ae74294e20f13141fae13c3be1c05fc277584bb8",
+    "uw_audit.csv": "ffc504451b9ad2b8fddb35fd7ddcf81222eb49ad3341a99e7247d2d5eda0e4dd",
+    "uw_frames.csv": "2e336e20a765a77572fd43a4fc5451bd3e82d2b484b981d2d9cdaaf821909d83",
+    "uw_precision.csv": "4d0dc5b68f4061a7651c73e4341eeb0f33f0e2de9c671eaad958c0a4a451d77d",
+    "uw_support.csv": "e89cc6828b749820a32013176c4fba48046ede8154bf17b34f020500b24f60ad",
+    "workloads.svg": "c1efa18f789b8bb232c5536ebb3a1d756efe2fd747721165ffce4876ea89c6ee"
+  }
+}

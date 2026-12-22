@@ -1,6 +1,31 @@
-# When a spatial witness saves a depth read
+# What a depth index must remember
 
-[论文 PDF](manuscript.pdf) · [论文源文件](manuscript.typ) · [实验结果](expanded/) · [复现步骤](#reproduce) · [审稿与回复](REVIEW.md) · [实物实验方案](PHYSICAL_PROTOCOL.md)
+[English manuscript](manuscript.pdf) · [Source](manuscript.typ) · [Workload lock](WORKLOAD.md) · [Precision lock](PRECISION.md) · [Results](workload_results/) · [Verification](workload_verification.json) · [Review](REVIEW.md)
+
+查询分布能改变一个深度索引需要保留的信息。固定遍历顺序下，省掉一次读取等价于在对应区间内放置一条分箱边界。区间嵌套使读取预算超限率也能直接优化。已知八个阈值时，每个 8×8 单元只需 513 种状态即可复现指定局部判定。这个下界要求查询足以区分单元内的位置，不能外推到任意决策系统。
+
+两项主实验均未达到预设的 10% 降幅。第一批波恩数据少读 4.44%，第二批按任务族等权少读 4.20%。记录的深度是真实观测，查询是离线构造的。端到端计时没有支持部署加速。请把本稿视为计算研究，不能据此推断传感器节能、机器人安全或全场景三维重构能力。
+
+### Reproduce the query study
+
+Run from the project root with Python 3.12. On Unix use `.venv/bin/python`. Do not enable Python optimization: checking relies on assertions.
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+.venv/Scripts/python.exe workload_data.py
+.venv/Scripts/python.exe workload_verify.py --jobs 4
+.venv/Scripts/python.exe workload_checks.py --timing
+.venv/Scripts/python.exe typeset.py
+```
+
+The downloader needs HTTP range support. It reads selected depth members of 24 [Bonn](https://www.ipb.uni-bonn.de/data/rgbd-dynamic-dataset/) archives and eight [Washington RGB-D Scenes](https://rgbd-dataset.cs.washington.edu/dataset/rgbd-scenes/) archives (v1). The latter include media and MATLAB boxes; analysis reads only depths and boxes. Follow provider conditions and cite Palazzolo et al. and Lai et al. The repository grants no rights to their data. Raw archives, depth files and annotations stay under ignored `data/workload`. Derived frame manifests include raw PNG and decoded raster SHA-256; `annotations.csv` includes a digest of each annotation file. We did not establish a blanket redistribution licence. Confirm access with the providers if unavailable.
+
+`workload_verify.py` writes a fresh folder under `rerun/` and checks 14 deterministic outputs including the SVG. The reference uses the versions in the manifest on Windows. Other font stacks can change SVG serialization. Timing is rerun separately. `audit.csv` stores model × pair × law aggregates, not individual trials. `wrong` means fitted to uniform thresholds. `coarse` uses 6 depth bits and 4 location bits, with a larger table than 4/6. In `precision.csv` read `bits` as **location** bits and `selected` as the validation choice. `uw_*` are separate replications, not additions to the first lock. The annotation result and unrestricted optimum are post hoc diagnostics. This experiment uses a dense backing raster throughout.
+
+## Previous study: When a spatial witness saves a depth read
+
+[论文 PDF](archive-study.pdf) · [论文源文件](archive-study.typ) · [实验结果](expanded/) · [复现步骤](#reproduce) · [审稿与回复](REVIEW.md) · [实物实验方案](PHYSICAL_PROTOCOL.md)
 
 This repository accompanies a computational study of adaptive geometric memory. It includes the manuscript, depth-query and MuJoCo experiments, per-query results, and scripts for reproducing the figures. The paper is a research draft and has not been submitted.
 
