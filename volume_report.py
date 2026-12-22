@@ -192,6 +192,7 @@ def audit(out):
 
 
 def followup_audit(out):
+    import volume_camera
     import volume_clock_check
     import volume_commit
     import volume_fan
@@ -209,6 +210,7 @@ def followup_audit(out):
         ("commit", volume_commit),
         ("partial", volume_partial),
         ("versions", volume_versions),
+        ("camera", volume_camera),
     ]:
         dest = out / name
         dest.mkdir()
@@ -221,22 +223,26 @@ def followup_audit(out):
             "commit",
             "partial",
             "versions",
+            "camera",
             "latency",
         }:
             assert p.read_bytes() == (ROOT / p.relative_to(out)).read_bytes(), p
-    print("Verified V8–V13 archived tables, refresh masks and version accounting")
+    print("Verified V8–V14 archived tables, refresh masks and version accounting")
 
 
 def replay_new(out):
+    import volume_camera
     import volume_clock_check
     import volume_commit
     import volume_partial
 
     volume_clock_check.replay(ROOT / "clock")
-    for name in ("commit", "partial", "versions"):
+    for name in ("commit", "partial", "versions", "camera"):
         dest = out / ("rerun-" + name)
         if name == "commit":
             volume_commit.run(dest)
+        elif name == "camera":
+            volume_camera.run(dest)
         else:
             volume_partial.run(dest, versions=name == "versions")
         for p in dest.iterdir():
@@ -247,7 +253,7 @@ def replay_new(out):
                 ), p
             else:
                 assert p.read_bytes() == archived.read_bytes(), p
-    print("Checked V8 delivery replay and regenerated V11–13 deterministic records")
+    print("Checked V8 delivery replay and regenerated V11–14 deterministic records")
 
 
 def replay(out):

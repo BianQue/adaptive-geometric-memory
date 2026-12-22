@@ -146,7 +146,66 @@ def run(out):
     summary(out, out)
 
 
+def matched(src, out):
+    # Post hoc paired inputs: force both sensors to visit the unrestricted 33-ray path.
+    import itertools
+
+    reference = []
+    with gzip.open(src / "trace.csv.gz", "rt") as f:
+        states = (
+            r for r in csv.DictReader(f) if r["n"] == "33" and r["mode"] == "unlimited"
+        )
+        for seed, group in itertools.groupby(states, key=lambda r: int(r["seed"])):
+            world = Tunnel(seed, "moving")
+            policies = {
+                (n, m): Versions(m) for n in (17, 33) for m in ("front", "front2")
+            }
+            for t, r in enumerate(group):
+                assert int(r["tick"]) == t
+                pos = np.array([int(r[k]) for k in ("x", "y", "z")])
+                x = pos[0]
+                crop = world.step(t)[x - 4 : x + 19]
+                for n in (17, 33):
+                    obs = first(pos, crop, n)
+                    assert np.array_equal(obs, ordered(pos, crop, n))
+                    for m in ("front", "front2"):
+                        policy = policies[n, m]
+                        policy.query(pos, obs)
+            for (n, m), policy in policies.items():
+                entries = policy.log[1:]
+                reference.append(
+                    {
+                        "seed": seed,
+                        "n": n,
+                        "mode": m,
+                        "boundaries": len(entries),
+                        "hits": sum(v[4] for v in entries),
+                        "misses": sum(v[0] > 4 for v in entries),
+                        "checks": sum(v[2] for v in entries),
+                    }
+                )
+    assert len(reference) == 256 and {r["seed"] for r in reference} == set(SEEDS)
+    save(out / "matched.csv", reference)
+    aggregate = []
+    for n in (17, 33):
+        for m in ("front", "front2"):
+            g = [r for r in reference if r["n"] == n and r["mode"] == m]
+            aggregate.append(
+                {
+                    "n": n,
+                    "mode": m,
+                    **{
+                        k: sum(r[k] for r in g)
+                        for k in ("boundaries", "hits", "misses", "checks")
+                    },
+                }
+            )
+    save(out / "matched_totals.csv", aggregate)
+    print((out / "matched_totals.csv").read_text(), flush=True)
+
+
 def summary(src, out):
+    matched(src, out)
     rows = []
     seen = {}
     with gzip.open(src / "trace.csv.gz", "rt") as f:

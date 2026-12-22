@@ -22,7 +22,7 @@
 #text(23pt,fill:navy,weight:"bold")[How geometric memory loses and recovers control updates]
 #v(2mm)
 
-*Abstract.* A remote observation edit can preserve every requested distance but change motion by delaying control. We scheduled six omissions directly or edited observations at the same times in a three-dimensional feedback simulation. Across 192 layouts, clustered and spaced omissions caused 33 and 16 contacts; the ordering reversed for edits when late computations retained their writes (13 and 31). On 128 new layouts, rolling back late writes reversed the ordering again. We derive a condition for permanent loss of delivery and a finite recovery bound for partial updates. With four transforms per cycle, retaining forward progress reduced contacts under clustered edits but increased them under spaced edits. Keeping a second version reduced contacts versus a single version on both schedules in a subsequent simulation. Our primary timing transfer test failed, and a local repair baseline was faster than query filtering on two recorded depth collections. These results isolate a dependency on update semantics under a constructed workload. They do not establish robot safety or hardware speedups for the bounded policies.
+*Abstract.* A remote observation edit can preserve every requested distance but change motion by delaying control. We scheduled six omissions directly or edited observations at the same times in a three-dimensional feedback simulation. Across 192 layouts, clustered and spaced omissions caused 33 and 16 contacts; the ordering reversed for edits when late computations retained their writes (13 and 31). On 128 new layouts, rolling back late writes reversed the ordering again. We derive a condition for permanent loss of delivery and a finite recovery bound for partial updates. With four transforms per cycle, retaining forward progress reduced contacts under clustered edits but increased them under spaced edits. A second version reduced contact on both schedules but failed to improve the primary first-return camera condition. Our primary timing transfer test failed, and a local repair baseline was faster than query filtering on two recorded depth collections. These results isolate a dependency on update semantics under a constructed workload. They do not establish robot safety or hardware speedups for the bounded policies.
 
 #image("volume_results/delivery.svg",width:100%)
 #caption[*Figure 1 | The intervention site changes the ordering.* Each point represents the same 192 simulated layouts. Left, commands withheld across runs. Right, runs ending in contact. Direct omission suppresses commands on scheduled ticks. The other two arms perturb the observation instead. They deliver a command unless more than four planes need refreshing after initialization. Lines connect paired conditions, not a continuous time axis.]
@@ -239,6 +239,28 @@ The joint criterion passed. Compared with discard, front-first retention of two 
 The second slot supplied 7,737 older-version hits in the spaced front-first arm. Matching the discard contact count still cost 15,822 subsequent transforms versus 12,801 for discard, and 189,044 comparisons versus 174,024 over 8,066 ticks each. Alternating between just two byte patterns favors retention; a third distinct observation can evict the needed one. The transform budget excludes the additional comparisons. This is a workload-dependent tradeoff, not a wall-time comparison.
 
 #pagebreak()
+= Changing the observation process
+
+In V14 we removed the synchronized edits. A simulated camera followed the rounded position of the sphere. Along each ray we sampled 18 successive forward planes, rounded the two transverse coordinates to cells, and retained only the first occupied cell. Slopes in each transverse direction were evenly spaced from −1 to 1. The local map was rebuilt from the current endpoints with unseen space marked empty. This camera is a discrete visibility model without fusion or calibrated sensor noise. The same gate generator, physics and control law were used on 64 new layouts. Each policy produced its own future observations through motion.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+[Ray grid],[Policy],[Misses],[Contacts],[Goals],
+[17 × 17],[Unrestricted],[0],[12],[52],
+[17 × 17],[Discard],[1042],[56],[8],
+[17 × 17],[Front, one],[801],[48],[16],
+[17 × 17],[Front, two],[700],[39],[25],
+[33 × 33],[Unrestricted],[0],[13],[51],
+[33 × 33],[Discard],[874],[60],[4],
+[33 × 33],[Front, one],[728],[54],[10],
+[33 × 33],[Front, two],[745],[55],[9])]
+#caption[*Table 11 | Visibility without injected edits.* Each row represents 64 runs. The unrestricted method rebuilds all 23 planes. The other policies have four transforms after initialization. Misses are summed over trajectories of different lengths.]
+
+== The primary camera comparison failed
+With 33 × 33 rays, two versions minus one gave +1.56 percentage points in contact (95% paired interval −3.13 to 7.81). Two layouts had contact only with two versions and one only with one. With 17 × 17 rays the difference was −14.06 points (−25.00 to −3.13). This secondary contrast does not replace the primary. At either resolution the unrestricted planner completed substantially more runs. A delivery guarantee alone cannot correct an occluded view.
+
+We then fixed the positions and ticks to those of the unrestricted 33 × 33 runs and replayed both sensors at the same 3,452 noninitial boundaries. The two-version policy found 1,890 older versions with 17 × 17 rays and 90 with 33 × 33. It exceeded four transforms on 851 and 1,491 boundaries, respectively. These are post hoc input comparisons. The replay fixes motion, so it supplies no counterfactual contact observations.
+
+#pagebreak()
 = Methods and inference
 
 == Planner and plant
@@ -250,7 +272,7 @@ V1 starts at (6,24,18), allows 88 ticks and checks a swept segment against occup
 V11–V13 used the same circular phase design as V7 and repeated the preceding force on misses. For each trajectory we passed the miss mask to a clean, unrestricted simulation. We checked states, commands and outcomes, and checked clean query values with a dense transform. In V12 and V13 we checked delivered proposals and verified that missed ticks generated no proposal in the budgeted controller. We reconstructed updates from the underlying plane bytes using a separate routine. In V13 we also replayed the one-version policies with the V12 implementation. These checks share a simulator and do not independently validate contact dynamics.
 
 == Statistical units and locks
-We resample matched layouts with replacement 10,000 times for percentile intervals. Two-sided paired sign tests omit ties. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Later tests were locked sequentially after earlier outcomes. Intervals are per contrast, without correction for the research sequence. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395) V7 (8800–8991), V8 (10000–10063), V11 (12000–12127), V12 (14000–14127) and V13 (16000–16127); the scene generator is shared. These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
+We resample matched layouts with replacement 10,000 times for percentile intervals. Two-sided paired sign tests omit ties. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Later tests were locked sequentially after earlier outcomes. Intervals are per contrast, without correction for the research sequence. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395) V7 (8800–8991), V8 (10000–10063), V11 (12000–12127), V12 (14000–14127) V13 (16000–16127) and V14 (18000–18063); the scene generator is shared. These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
 
 #pagebreak()
 = Scope and reproducibility

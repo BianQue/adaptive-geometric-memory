@@ -1,0 +1,5 @@
+n,mode,boundaries,hits,misses,checks
+17,front,3452,0,1332,75999
+17,front2,3452,1890,851,84725
+33,front,3452,0,1530,75999
+33,front2,3452,90,1491,89437
