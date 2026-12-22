@@ -1,0 +1,33 @@
+{
+  "scope": "Same host, fresh outputs. Original reference digests; one fresh pass versus every original repetition excluding elapsed times. Original timing summaries and ratios rebuilt separately from unique archived pass keys.",
+  "python": "3.12.12",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "checked": {
+    "epochs.csv": "af7d2cada75d144d82951dd7f719f8749e86f459f7a002bcfa0ec703e8430400",
+    "external/actions.csv": "0dbaf287a447f2abde4e04eff7219e33383177a2d13fb3bb2f41d7df2ddd3e2c",
+    "external/epochs.csv": "303d77e93e4088b5c892c66c73205b83895baa2ee9765f15956a274691405b77",
+    "external/runs.csv": "4ea70f6bf477cd683754306435c3aa0f71ee6fb354731b1e854c1d4f5797dead",
+    "external/schedules.csv": "1f73cf02e92c46250b81671d5808053a2d8b529cf57b5da2e681c20f8dfcd499",
+    "external/summary.csv": "3ee5a36ba49eef3cd5c4898913c70520e889376b9e71319725e8f40a0f398a9c",
+    "follow/epochs.csv": "dfee861ec0312a0be6da2cc632c83ed6f3987ad33cad101d50a33e5b83f17e21",
+    "follow/oracle.csv": "9ca09debcebae30c8e085aebadd806e2227e95cca8a5a4fd516c64f6edab60eb",
+    "follow/profile.csv": "4002f4bec3681e7c2cd63056833566c3eb2d5788b09a5bf97963dfd9e0932184",
+    "follow/runs.csv": "645d5c9b71816d2a464b54bfbc692ba0ce6676c138bcca100a9b180d5fe01dd6",
+    "follow/summary.csv": "68c65067143f512434e8601887255d3e530c2951b82bc62c51b1962d9b133998",
+    "oracle.csv": "5b0eb2c4f8c53fe66e476cf829637abd9177610652c13b6cfbf43e6f096f5a5f",
+    "price/costs.csv": "71bdd9641ede4a763e408fbc12ccc3925f84cc35ffb90fd2aab1ed96db260e65",
+    "price/frontier.csv": "36e42a508d4a0e324fef84fd0ded7ac9756691aa1f7237a828f7667ca245e541",
+    "price/long.csv": "18ae20740f12a273d3e8ffc1314107e312bedb58ab8c91ec795f705e3eec20ba",
+    "price/runs.csv": "752e75a25652114e7f8be88c79473d21704c2db0d596af7a2cd4ad16709a3424",
+    "ratios.csv": "a1c68485fcde3b34152d266a53f8e6ec00c420a4de422c0f0081978e5b9531e5",
+    "runs.csv": "270860315182bb12897858c38efbb30b776d9a35c2832a63d20e66f85e613a28",
+    "runtime/actions.csv": "f6686374ac82f20b9f32eb2e87bdd8cb4d4350dd989d226bbfa0bf750d60fd3c",
+    "runtime/epochs.csv": "520d1f2e1266ff130f82636c4f26dd697fd844d14ac93a71c71178c06ee7993f",
+    "runtime/runs.csv": "39c607652b5fdc77c316ea8baa2436c7dff7bc87fb7548f9abf9bbe80aec0565",
+    "runtime/schedules.csv": "3d7b777434a913a452df27bc4e4358f99a9ecdf3d35e8cf51686f66931374801",
+    "runtime/summary.csv": "823b4f7341dd386a4f5b1dd27f33ee040e092a75a4934476f7b39607d9c9f503",
+    "summary.csv": "f69bee11ad6ebe2b23ab1c7bf4aa6ad0b1eaf932eb320abf622360b511f557f5"
+  }
+}

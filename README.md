@@ -1,6 +1,40 @@
-# What a depth index must remember
+# When should a planner forget collision geometry?
 
-[English manuscript](manuscript.pdf) · [Source](manuscript.typ) · [Workload lock](WORKLOAD.md) · [Precision lock](PRECISION.md) · [Results](workload_results/) · [Verification](workload_verification.json) · [Review](REVIEW.md)
+[English paper](manuscript.pdf) · [Typst source](manuscript.typ) · [Protocols](PLANNER.md) · [Measurements](planner_results/) · [Gap analysis](planner_analysis/) · [Reproduction](planner_verification.json) · [Review responses](REVIEW.md)
+
+在机器人激光记录上运行 A* 和 Dijkstra，比较何时构建、更新及丢弃碰撞几何。三个评估序列上，保留缓存少建 53%–72% 的碰撞掩码，但 A* 的耗时比几何平均为 1.256。外部 SENA 序列的按需验证少建 85.2%，计时只下降 2.8%，未达到 10% 的门槛。查询来自实际运行的规划器；地图与任务来自离线处理，未执行路径。跨帧复用的损失界和中断对照见论文第 4、5、8 页。本研究没有证明通用机器人加速或安全收益。
+
+![Construction counts and measured time](planner_analysis/builds.svg)
+
+### Reproduce the planning experiments
+
+Run from the project root, 64-bit CPython 3.12, Rust with Cargo, assertions enabled. The Python requirements below are the tested subset for this study. On Unix replace `.venv/Scripts/python.exe` with `.venv/bin/python`.
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r planner-requirements.txt
+cargo build --release --locked --manifest-path planner/Cargo.toml
+cargo test --release --locked --manifest-path planner/Cargo.toml
+.venv/Scripts/python.exe -u planner_verify.py
+.venv/Scripts/python.exe -u planner_recheck.py
+.venv/Scripts/python.exe typeset.py
+```
+
+The first verifier downloads three inputs if missing, checks their SHA-256 digests and reconstructs grids, solver calls and policies. Data and per-call traces remain under ignored `data/planner/`. It uses one new timing pass; it matches deterministic fields to every original repetition, checks unique pass keys and rebuilds archived timing summaries from raw passes. The second verifier requires the first one's generated maps and traces. It recomputes the matched reversal, skipped epochs, gap statistics and SVGs into a new directory. CSV byte and figure comparisons target the recorded Windows software stack; different text serialization, font stacks or numerical libraries may affect bytes. No claim that elapsed times are reproducible bit for bit. `release.py --verify-planner` checks the packaged study using a cached Cargo toolchain and local input links if present. The source archive excludes recordings and compiled artifacts.
+
+For new timings after the verification run, execute `planner_run.py`, `planner_follow.py`, `planner_runtime.py` and `planner_external.py` in order. These write under `rerun/planner/`, never replace archived measurements. `planner_price.py` regenerates the offline price experiment, and `planner_skip.py` runs the interruption contrast. `planner_report.py` is a maintainer command that writes `planner_analysis/` using locally regenerated traces and the original timing tables.
+
+### Evidence and provenance
+
+- [IR-MCL data instructions](https://github.com/PRBonn/ir-mcl/blob/aab8c91b37e59f94442d8eddfa2f920ab1ecc4c5/PREPARE_DATA.md) and [sensor model](https://github.com/PRBonn/ir-mcl/blob/aab8c91b37e59f94442d8eddfa2f920ab1ecc4c5/mcl/sensor_model.py). Kuang et al., RA-L 2023. `planner_data.py` pins the converted SLAM and IPBLab archives. Use of a supplied pose does not ensure online localization.
+- [MRPT SENA data and sources](https://github.com/MRPT/mrpt/tree/45f302f26b1717170e56de7b866d5e4e1fb95440/modules/mrpt_data/datasets). `planner_external.py` decodes only the pinned file, using the serialized scan, sensor transform and intervening robot motion. Neither access nor a software licence grants blanket redistribution rights in recordings. Consult original providers before reuse. No raw scans, poses or maps are distributed here.
+- `planner_results/runs.csv` contains the nine P1 passes, `follow/` the P2 controls, `price/` the model, `runtime/` the causal P4 gate and `external/` P5. `ns` includes update, allocation, search and destruction; it excludes scan conversion and change-list production. `stale` and `false_clear` are repeated shadow counts, never exact-policy errors. `cost` in search runs is summed path length for solved tasks, whereas `price/` and `schedules.csv` use normalized builds. P5 `schedules.csv` covers global decisions only; `actions.csv` includes the three stamp arms.
+- `planner_analysis/coupling.csv` is a post hoc analysis of 230 overlapping window instances, two searches and seven prices. `bound` counts missed nonadjacent rewards, `local` sees the current request set, and `full_history_regret` uses P3 telemetry. `skip.csv` holds modeled total costs; `skip_summary.csv` holds excess over each trace optimum, suffix 0 for intact and 1 for skipped. A skip is an experimental edit of the request stream, not a measured robot fault.
+- Local design locks: `e8f8e0a` (P1), `f9c40d6` (P3), `87d1a36` (P4), `8a05ab9` (P5), `b32adb5` (P6). The audit trail records local decisions rather than a third-party preregistration. Results do not warrant a general deployment recommendation. The two earlier studies follow below.
+
+## Earlier study: What a depth index must remember
+
+[English manuscript](query-study.pdf) · [Source](query-study.typ) · [Workload lock](WORKLOAD.md) · [Precision lock](PRECISION.md) · [Results](workload_results/) · [Verification](workload_verification.json) · [Review](REVIEW.md)
 
 查询分布能改变一个深度索引需要保留的信息。固定遍历顺序下，省掉一次读取等价于在对应区间内放置一条分箱边界。区间嵌套使读取预算超限率也能直接优化。已知八个阈值时，每个 8×8 单元只需 513 种状态即可复现指定局部判定。这个下界要求查询足以区分单元内的位置，不能外推到任意决策系统。
 
@@ -16,7 +50,7 @@ uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 .venv/Scripts/python.exe workload_data.py
 .venv/Scripts/python.exe workload_verify.py --jobs 4
 .venv/Scripts/python.exe workload_checks.py --timing
-.venv/Scripts/python.exe typeset.py
+.venv/Scripts/python.exe -c "import typst; typst.compile('query-study.typ', output='query-study.pdf')"
 ```
 
 The downloader needs HTTP range support. It reads selected depth members of 24 [Bonn](https://www.ipb.uni-bonn.de/data/rgbd-dynamic-dataset/) archives and eight [Washington RGB-D Scenes](https://rgbd-dataset.cs.washington.edu/dataset/rgbd-scenes/) archives (v1). The latter include media and MATLAB boxes; analysis reads only depths and boxes. Follow provider conditions and cite Palazzolo et al. and Lai et al. The repository grants no rights to their data. Raw archives, depth files and annotations stay under ignored `data/workload`. Derived frame manifests include raw PNG and decoded raster SHA-256; `annotations.csv` includes a digest of each annotation file. We did not establish a blanket redistribution licence. Confirm access with the providers if unavailable.
@@ -68,7 +102,7 @@ Tested with 64-bit CPython 3.12 on Windows. Use an isolated environment. The loc
 uv venv --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt
 .venv/Scripts/python -u reproduce.py --fetch
-.venv/Scripts/python typeset.py
+.venv/Scripts/python -c "import typst; typst.compile('archive-study.typ', output='archive-study.pdf')"
 ```
 
 On POSIX replace `.venv/Scripts/python` with `.venv/bin/python`. Package availability, matplotlib SVG and floating-point equality on other platforms are not verified. Omit `--fetch` if the raw files already exist. `reproduce.py` checks 51 SHA-256 input records, extracts ETH3D, verifies the codec and counterexamples, regenerates all experiments under `rerun/clean`, compares 67 outputs to `expanded` and writes `verification.json`. It compares decompressed CSV bytes and SVGs, not gzip timestamps or PDF metadata. For a quick test without network access run `.venv/Scripts/python checks.py`. Running `statistics_report.py` and `figures.py` reads the bundled results; that alone does not replicate acquisition or decisions.
