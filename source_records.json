@@ -1,0 +1,84 @@
+{
+  "RAPPIDS Rectangular Pyramid Partitioning using Integrated Depth Sensors": {
+    "url": "https://doi.org/10.1109/lra.2020.3003277",
+    "title": "Rectangular Pyramid Partitioning Using Integrated Depth Sensors (RAPPIDS): A Fast Planner for Multicopter Navigation",
+    "author": "Bucki",
+    "date": 2020
+  },
+  "Efficient Depth Buffer Compression": {
+    "url": "https://doi.org/10.1145/1283900.1283917",
+    "title": "Efficient depth buffer compression",
+    "author": "Hasselgren",
+    "date": 2006
+  },
+  "A benchmark for the evaluation of RGB-D SLAM systems": {
+    "url": "https://doi.org/10.1109/iros.2012.6385773",
+    "title": "A benchmark for the evaluation of RGB-D SLAM systems",
+    "author": "Sturm",
+    "date": 2012
+  },
+  "High-Resolution Stereo Datasets with Subpixel-Accurate Ground Truth": {
+    "url": "https://doi.org/10.1007/978-3-319-11752-2_3",
+    "title": "High-Resolution Stereo Datasets with Subpixel-Accurate Ground Truth",
+    "author": "Scharstein",
+    "date": 2014
+  },
+  "A Multi-View Stereo Benchmark with High-Resolution Images and Multi-Camera Videos": {
+    "url": "https://doi.org/10.1109/cvpr.2017.272",
+    "title": "A Multi-view Stereo Benchmark with High-Resolution Images and Multi-camera Videos",
+    "author": "Schops",
+    "date": 2017
+  },
+  "MuJoCo A physics engine for model-based control": {
+    "url": "https://doi.org/10.1109/iros.2012.6386109",
+    "title": "MuJoCo: A physics engine for model-based control",
+    "author": "Todorov",
+    "date": 2012
+  },
+  "2612.04330": {
+    "url": "https://arxiv.org/abs/2612.04330",
+    "title": "Title:Rehearse Before You Act: Closed-Loop Scene Reconstruction for Robotic Manipulation",
+    "author": "Authors:Yang Yi",
+    "date": "[Submitted on 2 Dec 2026]"
+  },
+  "2611.16213": {
+    "url": "https://arxiv.org/abs/2611.16213",
+    "title": "Title:Visibility-Aware Task and Motion Planning with Task-Centric Perception",
+    "author": "Authors:Sahit Chintalapudi",
+    "date": "[Submitted on 12 Nov 2026]"
+  },
+  "2605.25371": {
+    "url": "https://arxiv.org/abs/2605.25371",
+    "title": "Title:FOUND-IT: Foundation-model-first Task-driven 3D Scene Graphs with Granularity on Demand",
+    "author": "Authors:Dominic Maggio",
+    "date": "[Submitted on 25 May 2026 (v1), last revised 9 Jun 2026 (this version, v2)]"
+  },
+  "2612.00289": {
+    "url": "https://arxiv.org/abs/2612.00289",
+    "title": "Title:Proxy2Policy: From a Single Image to Robot Policies via a Proxy Scene",
+    "author": "Authors:Aoxiang Gu",
+    "date": "[Submitted on 30 Nov 2026]"
+  },
+  "2612.00969": {
+    "url": "https://arxiv.org/abs/2612.00969",
+    "title": "Title:WorldLifter: Photorealistic, Controllable, and Physics-Grounded Scene Generation from a Single Image",
+    "author": "Authors:Lifu Wei",
+    "date": "[Submitted on 1 Dec 2026 (v1), last revised 3 Dec 2026 (this version, v2)]"
+  },
+  "Hierarchical Z-Buffer Visibility": {
+    "url": "https://doi.org/10.1145/166117.166147",
+    "title": "Hierarchical Z-buffer visibility",
+    "author": "Greene",
+    "date": 1993
+  },
+  "1109.2885": {
+    "url": "https://arxiv.org/abs/1109.2885",
+    "title": "Title:Encoding 2-D Range Maximum Queries",
+    "author": "Authors:Mordecai J. Golin",
+    "date": "[Submitted on 13 Sep 2011 (v1), last revised 25 Apr 2012 (this version, v2)]"
+  },
+  "10.2312/hpg.20161189": {
+    "url": "https://doi.org/10.2312/hpg.20161189",
+    "title": "Masked Software Occlusion Culling"
+  }
+}

@@ -1,0 +1,25 @@
+ts	phase	decision	why	evidence	result
+2026-12-22T12:51:42+08:00	frame	Separate physical contact from archive equivalence	Single views miss surfaces	PROTOCOL.md	Scope defined
+2026-12-22T12:56:27+08:00	protocol	Freeze acquisition, two hypotheses and thresholds before results	A small summary still needs backing storage	PROTOCOL.md	Frozen locally
+2026-12-22T12:59:40+08:00	oracle	Split missing data from observed stops	First two probes had different clearance rates	scenes.py	185 and 17 clear out of 512 each
+2026-12-22T13:00:44+08:00	index	Use one packed integer instead of separate arrays per tile	The budget must include location bits	memory.py	Six methods matched 512 decisions in a smoke run
+2026-12-22T13:02:51+08:00	evaluate	Keep the loss to point10 instead of retuning	H2 failed on ETH3D near and both far conditions	results/raw	409600 decisions matched; H2 rejected
+2026-12-22T13:06:45+08:00	followup	Use zeros only if no depth or location prefix is lost	Depth range grows at holes	FOLLOWUP.md	51200 original rows reproduced with additional policies
+2026-12-22T13:09:18+08:00	shift	Check temporal mismatch and simulator contacts independently	Index equality does not imply safe actions	results/temporal.csv	430 false clear decisions with a previous index
+2026-12-22T13:10:49+08:00	physics	Test two local resampling pitches	Dilating the coarse footprint missed thin boxes	expanded/contact.csv	144 contacts with a fixed margin; 106 at 2 mm; 0 at 0.5 mm on thin layouts
+2026-12-22T13:12:04+08:00	scope	Exclude broad integration novelty	StageCraft already closed much of this loop	https://arxiv.org/abs/2612.04330	Narrow claim to geometric decisions
+2026-12-22T13:14:37+08:00	reuse	Enforce one sensing cap for eight goals	Single descents cannot measure reuse	BOARD.md	Summary succeeds 432 vs 283 times depending on locality
+2026-12-22T13:16:41+08:00	comparator	Prioritize previously observed tiles for full cache	Simple order may undersell full retention	expanded/physical.csv	Full cache 434 vs summary 432 clustered successes
+2026-12-22T13:18:59+08:00	sources	Discard mismatched Crossref search result	Check resolved title and identifier before citation	https://doi.org/10.2312/hpg.20161189	Publisher confirms masked occlusion paper
+2026-12-22T13:21:28+08:00	review	Accept independent methods objection to physical claims	Agreement with a depth test is not agreement with contact	expanded/contact.csv	Scope restricted to computational evidence
+2026-12-22T13:28:41+08:00	paper	Report the failed hypothesis and the strong baseline	No held-out confirmation of learned integration	manuscript.typ	Eight-page draft, journal gate open
+2026-12-22T13:32:08+08:00	review	Correct header arithmetic and add new controls	Cross-vendor audit found an off-by-one in prose	REVIEW_PLAN.md	9-bit header leaves four bits
+2026-12-22T13:35:23+08:00	motion	Compare registration and stale archive	One-frame lag did not isolate the index	expanded/motion.csv	266 false clears but 3510 false stops after forward warping
+2026-12-22T13:36:41+08:00	stress	Challenge the fine pitch and registration	Zero ideal contacts were expected by geometry	expanded/stress.csv	60 summary contacts on sub-pitch slivers
+2026-12-22T13:40:12+08:00	budget	Compare six sampling caps	One budget concealed crossovers	expanded/sweep.csv	Equal success totals at the highest cap
+2026-12-22T13:42:53+08:00	policy	Fit batch-level reuse threshold on the original layouts	Fixed policies do not decide whether to refine	POLICY.md	128 new layouts, 0.4635 threshold
+2026-12-22T13:44:46+08:00	transfer	Keep costs and contacts separate	Utility is sensitive to the penalty	expanded/routing_contrasts.csv	Completion gain over uniform includes zero in interval
+2026-12-22T13:47:56+08:00	transfer	Score new trajectories without changing the codec	The original fifty views informed the zero mask	expanded/transfer.csv	14528 queries across 227 held-out frames, no decision mismatch
+2026-12-22T13:51:32+08:00	verify	Regenerate in a separately extracted working directory	Keep outputs separate from expected values	reproduce.py	Initial 66-file release matched
+2026-12-22T13:57:14+08:00	recheck	Match physical margins with assignments frozen	Independent methods recheck flagged an unequal clearance margin	expanded/margin.csv	Utility gain over uniform 0.0293 rather than 0.0342
+2026-12-22T13:59:41+08:00	exit	Stop at missing paired robot and acquisition measurements	Recorded frames cannot test a changed sensor policy	PHYSICAL_PROTOCOL.md	67 verified tables and figures; journal readiness NOT VERIFIED
