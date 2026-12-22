@@ -1,0 +1,7 @@
+sham argmin differences 0 max abs loss error (mm) 0.004903874245258066
+slow argmin differences 0 max abs loss error (mm) 0.00044270180580952
+fast argmin differences 0 max abs loss error (mm) 0.003529106813289218
+half_slow argmin differences 0 max abs loss error (mm) 0.004279705330418437
+near tie: seed 510938 tick 72 first eligible 11 selected 72 argmin 70 distance gap 1.170096505798135e-09
+half_fast argmin differences 1 max abs loss error (mm) 0.007107129321752836
+25,600 trajectories; 1,977,600 choices; 1 argmin discrepancies; max loss error (mm) 0.007107129321752836 max scalar forecast error (m) 3.5762786865234375e-07

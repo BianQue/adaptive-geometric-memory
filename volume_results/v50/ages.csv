@@ -1,0 +1,11 @@
+case,arm,queries,latest,pre_switch,median,max
+sham,nearest,163840,35196,70921,46.0,180
+sham,capped,163840,154101,420,0.0,11
+slow,nearest,163840,47750,59228,39.0,180
+slow,capped,163840,154025,402,0.0,11
+fast,nearest,163840,31940,71412,45.0,180
+fast,capped,163840,150007,505,0.0,11
+half_slow,nearest,163840,37407,68765,45.0,180
+half_slow,capped,163840,154746,407,0.0,11
+half_fast,nearest,163840,32652,72010,45.0,180
+half_fast,capped,163840,151815,461,0.0,11
