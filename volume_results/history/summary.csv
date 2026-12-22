@@ -1,0 +1,6 @@
+mode,ticks,moves,waits,extra_ticks,extra_cells,pre,post,hit,placed,timeout,max_moves
+current,3596,3477,0,0,0,119,0,119,9,0,83
+four,4626,4513,0,4038,609932,113,0,113,11,4,100
+sixteen,7962,7935,0,7799,3327664,27,0,27,101,0,98
+all,7958,7944,0,7809,5490864,14,0,14,114,0,81
+overhead,8994,8994,0,0,0,0,0,0,128,0,80
