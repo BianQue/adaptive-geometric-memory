@@ -28,7 +28,7 @@ class Partial:
         self.log = []
 
     def query(self, pos, obs):
-        x, y, z = pos
+        x = pos[0]
         start = x - 4
         dirty = [
             j
@@ -148,9 +148,8 @@ def summary(src, out):
             w = Tunnel(s, "moving")
             for c, m in itertools.product(CASES, MODES):
                 valid = {}
-                prev = changes = misses = work = streak = longest = stable = checked = (
-                    recovered
-                ) = 0
+                prev = changes = misses = work = streak = longest = 0
+                stable = checked = recovered = old = old_x = 0
                 last = -1
                 cmd = (0, 0, 0)
                 for t in range(95):

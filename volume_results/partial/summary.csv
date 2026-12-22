@@ -1,0 +1,10 @@
+case,mode,ticks,work,misses,changed,checked,recoveries,longest,end_late,contact,goal
+intact,discard,8107,13062,0,0,0,0,0,0,5,123
+intact,front,8107,13062,0,0,7979,0,0,0,5,123
+intact,rear,8107,13062,0,0,7979,0,0,0,5,123
+burst,discard,5805,6113,2111,1175,0,8,59,127,95,33
+burst,front,7085,14820,1310,662,6678,144,12,41,40,88
+burst,rear,6493,14172,1456,813,6086,79,15,61,65,63
+spaced,discard,8107,12821,762,253,0,761,1,1,5,123
+spaced,front,7969,17387,1500,589,6340,749,2,2,12,116
+spaced,rear,7921,17573,1562,625,6298,744,3,4,15,113
