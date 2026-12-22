@@ -1,0 +1,50 @@
+[
+  {
+    "scene": "xyz",
+    "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_xyz.tgz",
+    "bytes": 448204271,
+    "sha256": "a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98",
+    "frames": 798,
+    "tiles_sha256": "8efa34ba2cce0f6d78eddc9ad7f2de88b6e8e7e31a407efa88926ebef1e7f4ef"
+  },
+  {
+    "scene": "rpy",
+    "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_rpy.tgz",
+    "bytes": 410268381,
+    "sha256": "78103722a25873dbbb4de027eaa8c810a6382100691f02b6cf95c3adc91c4ac1",
+    "frames": 722,
+    "tiles_sha256": "33c3f946672c7ebeba61fef9048b1f665ee6bdfd8330fefd4e299ffcb9a7bd15"
+  },
+  {
+    "scene": "360",
+    "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_360.tgz",
+    "bytes": 417954230,
+    "sha256": "c4a4d631a2b23042df3de184bcc39267de251c4a78d65c7afca76805831a4e97",
+    "frames": 755,
+    "tiles_sha256": "47666eb24e0de45f61d11a3ed2f7a4925bd93d7086eabd28b4c997e2e3caa1a2"
+  },
+  {
+    "scene": "desk2",
+    "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_desk2.tgz",
+    "bytes": 349445005,
+    "sha256": "a569e4cb453a3cd9285bc985fcb109e65f055c75b33a4b155acd9a68d96b77d2",
+    "frames": 639,
+    "tiles_sha256": "0e04b56d3c44f9a4adb19250c403fb72b5983415804031eeebe996c4dbeb607a"
+  },
+  {
+    "scene": "floor",
+    "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_floor.tgz",
+    "bytes": 734599281,
+    "sha256": "16f8e7f13e0fc3983711b5d9db8ee663c73a5e29225b64dbe5ccaa9257e082bb",
+    "frames": 1245,
+    "tiles_sha256": "fa2a503e1c600d49146e11e0b62debcfe7b7256ceb139cd5d3d3efbf44d5f957"
+  },
+  {
+    "scene": "room",
+    "url": "https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_room.tgz",
+    "bytes": 782381450,
+    "sha256": "5ace47a1d2e53696bc939a84999293a04a7226958e848a609666691fd3cc38da",
+    "frames": 1360,
+    "tiles_sha256": "3389f2d1d63e1d876a9e4e5a7073690194b06c99662a49761d23e5ae63b5418d"
+  }
+]
