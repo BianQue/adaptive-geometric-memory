@@ -16,7 +16,7 @@ ROOT = Path("volume_results")
 EPS = 1e-11
 
 
-def propagate(parts, late, mask, solver):
+def propagate(parts, late, mask, solver, compress, saved):
     memo = {}
     out = []
     for lo, hi, x, v, last in parts:
@@ -42,6 +42,13 @@ def propagate(parts, late, mask, solver):
                     memo[key] = choose(dist).copy()
                 splits.append((left, right, memo[key]))
             assert splits
+            if (
+                compress
+                and len(splits) > 1
+                and all(np.array_equal(action, splits[0][2]) for _, _, action in splits)
+            ):
+                saved[0] += len(splits) - 1
+                splits = [(lo, hi, splits[0][2])]
         for l, h, u in splits:
             out.append((l, h, x + B * v + (0.1 - B) * u, A * v + (1 - A) * u, u))
             if len(out) > 128:
@@ -49,7 +56,7 @@ def propagate(parts, late, mask, solver):
     return out
 
 
-def main(out):
+def main(out, compress=False):
     out.mkdir(parents=True, exist_ok=False)
     with gzip.open(ROOT / "commit/trace.csv.gz", "rt") as f:
         groups = {
@@ -81,6 +88,7 @@ def main(out):
             ]
         )
         for c, d in itertools.product(["burst", "spaced"], range(2)):
+            saved = [0]
             active = []
             fallback = 0
             peak = 0
@@ -107,7 +115,14 @@ def main(out):
                     upper = float(v["reachable"])
                     assert abs(max(abs(p - q)) - actual) < 1e-9
                     if parts:
-                        parts = propagate(parts, int(r["late"]), world.step(t), solver)
+                        parts = propagate(
+                            parts,
+                            int(r["late"]),
+                            world.step(t),
+                            solver,
+                            compress,
+                            saved,
+                        )
                         if not parts:
                             fallback += 1
                     bound = upper
@@ -145,6 +160,8 @@ def main(out):
                 "max_parts": peak,
                 "fallback_layouts": fallback,
             }
+            if compress:
+                rec["avoided_splits"] = saved[0]
             print(rec, flush=True)
             totals.append(rec)
         assert next(old, None) is None
@@ -154,4 +171,4 @@ def main(out):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), "--compress" in sys.argv)
