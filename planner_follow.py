@@ -13,7 +13,7 @@ def run(out, reps=7):
             prepare(s, variant)
             sites.append(s + "_" + variant)
     out.mkdir(parents=True, exist_ok=True)
-    rows = measure(out, reps, sites, True)
+    rows = measure(out, reps, sites, "follow")
     summarize(rows, out)
     records = []
     epochs = []

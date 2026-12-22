@@ -142,7 +142,7 @@ def episode(site, first, frames, alg):
     return out
 
 
-def run(out):
+def run(out, source=OUT):
     out.mkdir(parents=True, exist_ok=True)
     check()
     for s in LONG:
@@ -150,7 +150,7 @@ def run(out):
     measure(out, 1, LONG)
     longrows = []
     reference = {}
-    with (OUT / "follow/epochs.csv").open() as f:
+    with (source / "follow/epochs.csv").open() as f:
         src = list(csv.DictReader(f))
     for s in LONG:
         a, _ = audit(s)

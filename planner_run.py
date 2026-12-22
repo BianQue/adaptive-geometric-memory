@@ -19,12 +19,12 @@ def save(p, rows):
         w.writerows(rows)
 
 
-def measure(out, reps=9, sites=SITES, follow=False):
+def measure(out, reps=9, sites=SITES, variant=None):
     rows = []
     for site in sites:
         result = subprocess.run(
             [str(BIN) + (".exe" if sys.platform == "win32" else ""), site, str(reps)]
-            + (["follow"] if follow else []),
+            + ([variant] if variant else []),
             stdout=subprocess.PIPE,
             text=True,
             check=True,
@@ -35,7 +35,7 @@ def measure(out, reps=9, sites=SITES, follow=False):
     return rows
 
 
-def summarize(rows, out):
+def summarize(rows, out, windows=12):
     summary = []
     for site in dict.fromkeys(r["site"] for r in rows):
         for alg in ["astar", "dijkstra"]:
@@ -46,7 +46,7 @@ def summarize(rows, out):
                 values = []
                 for rep in sorted({r["rep"] for r in g}):
                     sample = [r for r in g if r["rep"] == rep]
-                    assert len(sample) == 12
+                    assert len(sample) == len({x["first"] for x in sample}) == windows
                     t.append(sum(int(r["ns"]) for r in sample) / 1e6)
                     values.append(
                         {k: sum(int(r[k]) for r in sample) for k in list(g[0])[6:]}

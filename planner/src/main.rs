@@ -5,7 +5,7 @@ const N: usize = W * W;
 const KEYS: usize = N / 32;
 const R: usize = 4;
 const HALF: [usize; 9] = [0, 2, 3, 3, 4, 3, 3, 2, 0];
-const MODES: [&str; 13] = [
+const MODES: [&str; 18] = [
     "scan",
     "bits",
     "memo",
@@ -19,6 +19,11 @@ const MODES: [&str; 13] = [
     "invalidate",
     "blank",
     "word",
+    "simple",
+    "flush",
+    "retain",
+    "prior",
+    "history",
 ];
 #[derive(Default)]
 struct Stat {
@@ -107,7 +112,33 @@ fn influence(p: usize, mut visit: impl FnMut(usize)) {
         }
     }
 }
+struct Controller {
+    previous: usize,
+    unique: usize,
+    reused: usize,
+    rho: f64,
+    retain: bool,
+}
+impl Controller {
+    fn advance(&mut self, epoch: u8, mode: usize, flips: usize) {
+        // Finish measuring epoch t-1 before making the decision for t.
+        if epoch > 2 {
+            self.rho = 0.5 * self.rho + 0.5 * self.reused as f64 / self.previous.max(1) as f64;
+        }
+        self.previous = self.unique;
+        self.unique = 0;
+        self.reused = 0;
+        self.retain = epoch > 1
+            && match mode {
+                15 => true,
+                16 => self.previous >= flips,
+                17 => self.rho * self.previous as f64 >= flips as f64,
+                _ => false,
+            };
+    }
+}
 struct Memory {
+    ctrl: Controller,
     mode: usize,
     cap: usize,
     z: Vec<u8>,
@@ -125,6 +156,13 @@ impl Memory {
         let cap = if mode == 6 { 256 } else { KEYS };
         let mask = matches!(mode, 3..=6 | 8);
         Self {
+            ctrl: Controller {
+                previous: 0,
+                unique: 0,
+                reused: 0,
+                rho: 0.5,
+                retain: false,
+            },
             mode,
             cap,
             z: vec![0; N],
@@ -132,7 +170,7 @@ impl Memory {
             memo: vec![0; if matches!(mode, 2 | 7) { N } else { 0 }],
             cache: vec![0; if mask || mode >= 9 { cap } else { 0 }],
             tag: vec![u16::MAX; if mask { cap } else { 0 }],
-            seen: vec![0; if mask { cap } else { 0 }],
+            seen: vec![0; if mask || mode >= 14 { cap } else { 0 }],
             epoch: 0,
             stat: Stat::default(),
             known: vec![0; if mode >= 9 { KEYS } else { 0 }],
@@ -212,6 +250,18 @@ impl Memory {
                 })
             }
         }
+        if self.mode >= 13 {
+            if self.mode >= 14 {
+                self.ctrl.advance(self.epoch, self.mode, delta.len());
+            }
+            if self.ctrl.retain {
+                for &p in delta {
+                    affected(p, |k| self.known[k] = 0);
+                }
+            } else if self.epoch > 1 {
+                self.known.fill(0);
+            }
+        }
         if self.mode == 12 {
             for &p in delta {
                 affected(p, |k| self.known[k] = 0);
@@ -260,7 +310,17 @@ impl Memory {
             }
             3 => self.cache[k] & bit != 0,
             7 => self.memo[p] > 0,
-            9..=12 => {
+            9..=17 => {
+                if self.mode >= 14 && self.seen[k] != self.epoch {
+                    self.ctrl.unique += 1;
+                    if self.epoch > 1
+                        && self.seen[k] == self.epoch - 1
+                        && (!self.ctrl.retain || self.known[k] != 0)
+                    {
+                        self.ctrl.reused += 1;
+                    }
+                    self.seen[k] = self.epoch;
+                }
                 if self.known[k] & bit == 0 {
                     self.stat.build += 1;
                     self.cache[k] = self.word(k);
@@ -329,8 +389,11 @@ fn main() {
     let args: Vec<_> = env::args().collect();
     let site = &args[1];
     let num: usize = args[2].parse().unwrap();
-    let follow = args.len() > 3;
-    let methods: &[usize] = if follow {
+    let runtime = args.get(3).is_some_and(|v| v == "runtime");
+    let follow = args.get(3).is_some_and(|v| v == "follow");
+    let methods: &[usize] = if runtime {
+        &[13, 14, 15, 16, 17]
+    } else if follow {
         &[0, 9, 10, 11, 12, 7, 1]
     } else {
         &[0, 1, 2, 3, 4, 5, 6, 7, 8]
@@ -386,6 +449,7 @@ fn main() {
                     .collect::<Vec<_>>(),
             )
             .unwrap();
+            let mut records = String::new();
             for &mode in methods {
                 let mut m = Memory::new(mode);
                 for (i, f) in frames.iter().enumerate() {
@@ -395,9 +459,29 @@ fn main() {
                         assert_eq!(trace[i][j], (p, b));
                         j += 1;
                     });
+                    if runtime {
+                        records.push_str(&format!(
+                            "{site},{first},{planner},{i},{},{},{},{},{},{},{},{}\n",
+                            MODES[mode],
+                            m.stat.updates,
+                            m.ctrl.previous,
+                            m.ctrl.rho,
+                            m.ctrl.retain as u8,
+                            m.ctrl.unique,
+                            m.ctrl.reused,
+                            m.stat.build
+                        ));
+                    }
                     assert_eq!(j, trace[i].len());
                     assert_eq!(path, truth[i]);
                 }
+            }
+            if runtime {
+                fs::write(
+                    format!("data/planner/{site}_{first}_{planner}.actions"),
+                    records,
+                )
+                .unwrap();
             }
             if follow {
                 let mut profile = String::new();

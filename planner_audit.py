@@ -208,45 +208,47 @@ def run(out, sites=SITES, source=OUT):
     save(out / "epochs.csv", rows)
     save(out / "oracle.csv", windows)
     if sites == SITES:
-        with (source / "summary.csv").open() as f:
-            totals = {
-                (r["site"], r["planner"], r["mode"]): r for r in csv.DictReader(f)
-            }
-        contrasts = []
-        for alg in ["astar", "dijkstra"]:
-            for mode in [
-                "scan",
-                "bits",
-                "memo",
-                "counts",
-                "eager",
-                "keep",
-                "gate",
-                "tiny",
-            ]:
-                logratios = [
-                    math.log(
-                        float(totals[s, alg, mode]["median_ms"])
-                        / float(totals[s, alg, "reset"]["median_ms"])
-                    )
-                    for s in SITES[1:]
-                ]
-                n = sum(x != 0 for x in logratios)
-                w = sum(x < 0 for x in logratios)
-                p = min(
-                    1, sum(math.comb(n, j) for j in range(min(w, n - w) + 1)) * 2 / 2**n
+        ratios(source, out)
+
+
+def ratios(source, out):
+    with (source / "summary.csv").open() as f:
+        totals = {(r["site"], r["planner"], r["mode"]): r for r in csv.DictReader(f)}
+    contrasts = []
+    for alg in ["astar", "dijkstra"]:
+        for mode in [
+            "scan",
+            "bits",
+            "memo",
+            "counts",
+            "eager",
+            "keep",
+            "gate",
+            "tiny",
+        ]:
+            logratios = [
+                math.log(
+                    float(totals[s, alg, mode]["median_ms"])
+                    / float(totals[s, alg, "reset"]["median_ms"])
                 )
-                contrasts.append(
-                    {
-                        "planner": alg,
-                        "mode": mode,
-                        "ratio": math.exp(sum(logratios) / len(logratios)),
-                        "wins": w,
-                        "sign_p": p,
-                    }
-                )
-        save(out / "ratios.csv", contrasts)
-        print((out / "ratios.csv").read_text())
+                for s in SITES[1:]
+            ]
+            n = sum(x != 0 for x in logratios)
+            w = sum(x < 0 for x in logratios)
+            p = min(
+                1, sum(math.comb(n, j) for j in range(min(w, n - w) + 1)) * 2 / 2**n
+            )
+            contrasts.append(
+                {
+                    "planner": alg,
+                    "mode": mode,
+                    "ratio": math.exp(sum(logratios) / len(logratios)),
+                    "wins": w,
+                    "sign_p": p,
+                }
+            )
+    save(out / "ratios.csv", contrasts)
+    print((out / "ratios.csv").read_text())
 
 
 if __name__ == "__main__":
