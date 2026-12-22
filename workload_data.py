@@ -1,24 +1,60 @@
+import hashlib
 import io
 import re
+import tarfile
 import time
-import numpy as np
-from PIL import Image
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import tarfile
-import zipfile
-import hashlib
+
+import numpy as np
 import requests
+from PIL import Image
 
 ROOT = Path("data/workload")
 UW = "https://rgbd-dataset.cs.washington.edu/dataset/rgbd-scenes/"
 BONN = "https://www.ipb.uni-bonn.de/html/projects/rgbd_dynamic2019/rgbd_bonn_"
-WASHINGTON = "desk_1 desk_2 desk_3 kitchen_small_1 meeting_small_1 table_1 table_small_1 table_small_2".split()
+WASHINGTON = [
+    "desk_1",
+    "desk_2",
+    "desk_3",
+    "kitchen_small_1",
+    "meeting_small_1",
+    "table_1",
+    "table_small_1",
+    "table_small_2",
+]
 EXTERNAL = ["desk_1", "kitchen_small_1"]
-DYNAMIC = "balloon balloon_tracking crowd kidnapping_box moving_nonobstructing_box moving_obstructing_box person_tracking placing_nonobstructing_box placing_obstructing_box removing_nonobstructing_box removing_obstructing_box synchronous".split()
+DYNAMIC = [
+    "balloon",
+    "balloon_tracking",
+    "crowd",
+    "kidnapping_box",
+    "moving_nonobstructing_box",
+    "moving_obstructing_box",
+    "person_tracking",
+    "placing_nonobstructing_box",
+    "placing_obstructing_box",
+    "removing_nonobstructing_box",
+    "removing_obstructing_box",
+    "synchronous",
+]
 
 
-REPEAT = "balloon2 balloon_tracking2 crowd2 crowd3 kidnapping_box2 moving_nonobstructing_box2 moving_obstructing_box2 person_tracking2 placing_nonobstructing_box2 placing_nonobstructing_box3 removing_nonobstructing_box2 synchronous2".split()
+REPEAT = [
+    "balloon2",
+    "balloon_tracking2",
+    "crowd2",
+    "crowd3",
+    "kidnapping_box2",
+    "moving_nonobstructing_box2",
+    "moving_obstructing_box2",
+    "person_tracking2",
+    "placing_nonobstructing_box2",
+    "placing_nonobstructing_box3",
+    "removing_nonobstructing_box2",
+    "synchronous2",
+]
 
 
 def source(scene):
@@ -165,8 +201,8 @@ def load(scene):
 if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(6) as pool:
-        jobs = [pool.submit(selective, s) for s in DYNAMIC] + [
-            pool.submit(fetch, s) for s in EXTERNAL
+        jobs = [pool.submit(selective, s) for s in DYNAMIC + REPEAT] + [
+            pool.submit(fetch, s) for s in WASHINGTON
         ]
         for job in jobs:
             job.result()
