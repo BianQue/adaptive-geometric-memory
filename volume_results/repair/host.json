@@ -1,0 +1,407 @@
+{
+  "system": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "binary": "32f1f6087bfe372ca7eae3ec4c97660d2f820614d96044d1a68e840856a5edbe",
+  "loads": [
+    {
+      "group": "Bonn",
+      "site": "balloon",
+      "cpu_pct": 11.0
+    },
+    {
+      "group": "Bonn",
+      "site": "balloon_tracking",
+      "cpu_pct": 16.2
+    },
+    {
+      "group": "Bonn",
+      "site": "crowd",
+      "cpu_pct": 10.3
+    },
+    {
+      "group": "Bonn",
+      "site": "kidnapping_box",
+      "cpu_pct": 19.0
+    },
+    {
+      "group": "Bonn",
+      "site": "moving_nonobstructing_box",
+      "cpu_pct": 20.1
+    },
+    {
+      "group": "Bonn",
+      "site": "moving_obstructing_box",
+      "cpu_pct": 14.1
+    },
+    {
+      "group": "Bonn",
+      "site": "person_tracking",
+      "cpu_pct": 21.9
+    },
+    {
+      "group": "Bonn",
+      "site": "placing_nonobstructing_box",
+      "cpu_pct": 18.5
+    },
+    {
+      "group": "Bonn",
+      "site": "placing_obstructing_box",
+      "cpu_pct": 32.1
+    },
+    {
+      "group": "Bonn",
+      "site": "removing_nonobstructing_box",
+      "cpu_pct": 19.3
+    },
+    {
+      "group": "Bonn",
+      "site": "removing_obstructing_box",
+      "cpu_pct": 23.8
+    },
+    {
+      "group": "Bonn",
+      "site": "synchronous",
+      "cpu_pct": 17.4
+    },
+    {
+      "group": "Bonn",
+      "site": "balloon2",
+      "cpu_pct": 16.7
+    },
+    {
+      "group": "Bonn",
+      "site": "balloon_tracking2",
+      "cpu_pct": 14.0
+    },
+    {
+      "group": "Bonn",
+      "site": "crowd2",
+      "cpu_pct": 12.3
+    },
+    {
+      "group": "Bonn",
+      "site": "crowd3",
+      "cpu_pct": 14.4
+    },
+    {
+      "group": "Bonn",
+      "site": "kidnapping_box2",
+      "cpu_pct": 13.3
+    },
+    {
+      "group": "Bonn",
+      "site": "moving_nonobstructing_box2",
+      "cpu_pct": 15.6
+    },
+    {
+      "group": "Bonn",
+      "site": "moving_obstructing_box2",
+      "cpu_pct": 11.0
+    },
+    {
+      "group": "Bonn",
+      "site": "person_tracking2",
+      "cpu_pct": 16.9
+    },
+    {
+      "group": "Bonn",
+      "site": "placing_nonobstructing_box2",
+      "cpu_pct": 13.6
+    },
+    {
+      "group": "Bonn",
+      "site": "placing_nonobstructing_box3",
+      "cpu_pct": 9.8
+    },
+    {
+      "group": "Bonn",
+      "site": "removing_nonobstructing_box2",
+      "cpu_pct": 8.5
+    },
+    {
+      "group": "Bonn",
+      "site": "synchronous2",
+      "cpu_pct": 16.0
+    },
+    {
+      "group": "UW",
+      "site": "desk_1",
+      "cpu_pct": 18.1
+    },
+    {
+      "group": "UW",
+      "site": "desk_2",
+      "cpu_pct": 12.3
+    },
+    {
+      "group": "UW",
+      "site": "desk_3",
+      "cpu_pct": 15.6
+    },
+    {
+      "group": "UW",
+      "site": "kitchen_small_1",
+      "cpu_pct": 12.3
+    },
+    {
+      "group": "UW",
+      "site": "meeting_small_1",
+      "cpu_pct": 20.6
+    },
+    {
+      "group": "UW",
+      "site": "table_1",
+      "cpu_pct": 19.6
+    },
+    {
+      "group": "UW",
+      "site": "table_small_1",
+      "cpu_pct": 34.1
+    },
+    {
+      "group": "UW",
+      "site": "table_small_2",
+      "cpu_pct": 12.4
+    },
+    {
+      "group": "moving",
+      "site": "6100",
+      "cpu_pct": 13.8
+    },
+    {
+      "group": "moving",
+      "site": "6101",
+      "cpu_pct": 12.2
+    },
+    {
+      "group": "moving",
+      "site": "6102",
+      "cpu_pct": 11.0
+    },
+    {
+      "group": "moving",
+      "site": "6103",
+      "cpu_pct": 14.6
+    },
+    {
+      "group": "moving",
+      "site": "6104",
+      "cpu_pct": 9.9
+    },
+    {
+      "group": "moving",
+      "site": "6105",
+      "cpu_pct": 10.0
+    },
+    {
+      "group": "moving",
+      "site": "6106",
+      "cpu_pct": 14.8
+    },
+    {
+      "group": "moving",
+      "site": "6107",
+      "cpu_pct": 9.2
+    },
+    {
+      "group": "moving",
+      "site": "6108",
+      "cpu_pct": 16.3
+    },
+    {
+      "group": "moving",
+      "site": "6109",
+      "cpu_pct": 27.4
+    },
+    {
+      "group": "moving",
+      "site": "6110",
+      "cpu_pct": 24.8
+    },
+    {
+      "group": "moving",
+      "site": "6111",
+      "cpu_pct": 20.7
+    },
+    {
+      "group": "moving",
+      "site": "6112",
+      "cpu_pct": 21.5
+    },
+    {
+      "group": "moving",
+      "site": "6113",
+      "cpu_pct": 16.7
+    },
+    {
+      "group": "moving",
+      "site": "6114",
+      "cpu_pct": 14.7
+    },
+    {
+      "group": "moving",
+      "site": "6115",
+      "cpu_pct": 12.7
+    },
+    {
+      "group": "remote",
+      "site": "6100",
+      "cpu_pct": 18.3
+    },
+    {
+      "group": "remote",
+      "site": "6101",
+      "cpu_pct": 11.2
+    },
+    {
+      "group": "remote",
+      "site": "6102",
+      "cpu_pct": 14.6
+    },
+    {
+      "group": "remote",
+      "site": "6103",
+      "cpu_pct": 14.3
+    },
+    {
+      "group": "remote",
+      "site": "6104",
+      "cpu_pct": 10.0
+    },
+    {
+      "group": "remote",
+      "site": "6105",
+      "cpu_pct": 14.9
+    },
+    {
+      "group": "remote",
+      "site": "6106",
+      "cpu_pct": 10.1
+    },
+    {
+      "group": "remote",
+      "site": "6107",
+      "cpu_pct": 11.6
+    },
+    {
+      "group": "remote",
+      "site": "6108",
+      "cpu_pct": 11.4
+    },
+    {
+      "group": "remote",
+      "site": "6109",
+      "cpu_pct": 10.1
+    },
+    {
+      "group": "remote",
+      "site": "6110",
+      "cpu_pct": 14.8
+    },
+    {
+      "group": "remote",
+      "site": "6111",
+      "cpu_pct": 12.5
+    },
+    {
+      "group": "remote",
+      "site": "6112",
+      "cpu_pct": 16.8
+    },
+    {
+      "group": "remote",
+      "site": "6113",
+      "cpu_pct": 12.0
+    },
+    {
+      "group": "remote",
+      "site": "6114",
+      "cpu_pct": 13.4
+    },
+    {
+      "group": "remote",
+      "site": "6115",
+      "cpu_pct": 12.2
+    },
+    {
+      "group": "storm",
+      "site": "6100",
+      "cpu_pct": 26.7
+    },
+    {
+      "group": "storm",
+      "site": "6101",
+      "cpu_pct": 12.9
+    },
+    {
+      "group": "storm",
+      "site": "6102",
+      "cpu_pct": 10.2
+    },
+    {
+      "group": "storm",
+      "site": "6103",
+      "cpu_pct": 12.2
+    },
+    {
+      "group": "storm",
+      "site": "6104",
+      "cpu_pct": 17.7
+    },
+    {
+      "group": "storm",
+      "site": "6105",
+      "cpu_pct": 16.4
+    },
+    {
+      "group": "storm",
+      "site": "6106",
+      "cpu_pct": 11.5
+    },
+    {
+      "group": "storm",
+      "site": "6107",
+      "cpu_pct": 14.0
+    },
+    {
+      "group": "storm",
+      "site": "6108",
+      "cpu_pct": 11.0
+    },
+    {
+      "group": "storm",
+      "site": "6109",
+      "cpu_pct": 20.0
+    },
+    {
+      "group": "storm",
+      "site": "6110",
+      "cpu_pct": 13.3
+    },
+    {
+      "group": "storm",
+      "site": "6111",
+      "cpu_pct": 13.9
+    },
+    {
+      "group": "storm",
+      "site": "6112",
+      "cpu_pct": 11.9
+    },
+    {
+      "group": "storm",
+      "site": "6113",
+      "cpu_pct": 11.3
+    },
+    {
+      "group": "storm",
+      "site": "6114",
+      "cpu_pct": 15.2
+    },
+    {
+      "group": "storm",
+      "site": "6115",
+      "cpu_pct": 13.1
+    }
+  ]
+}
