@@ -91,3 +91,13 @@ Journal decision: hold. Only one plant, one family of synchronized disturbances 
 ## V14 falsification
 
 The 33 × 33 first-return condition failed the primary transfer test. The 17 × 17 result is secondary. We then fixed the positions and ticks to those of the unrestricted 33 × 33 runs and replayed both sensors at the same 3,452 noninitial boundaries. The two-version policy found 1,890 older versions with 17 × 17 rays and 90 with 33 × 33. It exceeded four transforms on 851 and 1,491 boundaries, respectively. These are post hoc input comparisons. The replay fixes motion, so it supplies no counterfactual contact observations. This is an author-side analysis in the same generator. It resolves a causal sensor-model concern within this simulator but does not supply an independent environment or a second host. The recommendation to hold journal submission stands.
+
+## Independent automated review of V8–V14 at 42162ed
+
+The independent reviewer reproduced the primary contrasts and recommended against submission. The V11 control is deliberately weak; rollback illustrates an absorbing frontier. The V13 spaced tie is redundant: our subsequent comparison of all 8,066 ticks matched commands, poses, velocities, geometry digests and terminal flags for discard and both two-version orders. The manuscript now identifies the discriminating contrast, the structurally null V9 comparison, and the intact V8 contact rate. Table 13 lists successes and failures together.
+
+The camera violates the V12 arrival assumption. The reviewer reported 1,091 and 914 lower-resolution boundaries above three, without an executable definition in the report. With `dirty[t] - (dirty[t-1] - built[t-1]) > 3` across every noninitial boundary, `volume_conditions.py` finds 1,103/2,422 and 926/2,753. This is net workload growth, not a count of all arrivals. Both calculations rule out the premise. A run of 25 consecutive misses is not a violation of the conditional theorem. The manuscript uses the reproducible net counts. The review did not cover V15.
+
+## V15 response and outstanding evidence
+
+After seeing V14, we classified the older matches: all 1,890 on the low-resolution matched paths returned the empty field. V15 changed both the charge and retention semantics. The paired high-resolution upper endpoint was zero, so the primary failed. A single shared constant plus one version is a required comparator. Empty recognition, validation, temporary arrays and sensor costs are not free in time. No outcome here demonstrates a platform advantage. The simulation supplies neither independent hardware deadlines nor the physical observations and contacts for new actions. The current manuscript is a mechanism and falsification report, not a recommendation to deploy two versions.

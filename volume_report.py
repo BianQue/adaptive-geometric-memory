@@ -195,6 +195,8 @@ def followup_audit(out):
     import volume_camera
     import volume_clock_check
     import volume_commit
+    import volume_conditions
+    import volume_empty
     import volume_fan
     import volume_frontier
     import volume_partial
@@ -211,11 +213,13 @@ def followup_audit(out):
         ("partial", volume_partial),
         ("versions", volume_versions),
         ("camera", volume_camera),
+        ("empty", volume_empty),
     ]:
         dest = out / name
         dest.mkdir()
         mod.summary(ROOT / name, dest)
     volume_frontier.check(ROOT / "commit", out / "commit")
+    volume_conditions.check(out / "conditions")
     for p in out.rglob("*.csv"):
         if p.parent.name in {
             "repair",
@@ -224,25 +228,30 @@ def followup_audit(out):
             "partial",
             "versions",
             "camera",
+            "conditions",
+            "empty",
             "latency",
         }:
             assert p.read_bytes() == (ROOT / p.relative_to(out)).read_bytes(), p
-    print("Verified V8–V14 archived tables, refresh masks and version accounting")
+    print("Verified V8–V15 archived tables, refresh masks and version accounting")
 
 
 def replay_new(out):
     import volume_camera
     import volume_clock_check
     import volume_commit
+    import volume_empty
     import volume_partial
 
     volume_clock_check.replay(ROOT / "clock")
-    for name in ("commit", "partial", "versions", "camera"):
+    for name in ("commit", "partial", "versions", "camera", "empty"):
         dest = out / ("rerun-" + name)
         if name == "commit":
             volume_commit.run(dest)
         elif name == "camera":
             volume_camera.run(dest)
+        elif name == "empty":
+            volume_empty.run(dest)
         else:
             volume_partial.run(dest, versions=name == "versions")
         for p in dest.iterdir():
@@ -253,7 +262,7 @@ def replay_new(out):
                 ), p
             else:
                 assert p.read_bytes() == archived.read_bytes(), p
-    print("Checked V8 delivery replay and regenerated V11–14 deterministic records")
+    print("Checked V8 delivery replay and regenerated V11–15 deterministic records")
 
 
 def replay(out):
