@@ -88,3 +88,5 @@ ts	phase	decision	why	evidence	result
 2026-12-22T21:32:51.952305+08:00	V30	Matched exterior history changes action in 3 of 4 recordings	Full misses on seven pairs per pass; one target already reached	volume_results/control_pairs/summary.csv	Primary failed; zero fixed-period misses
 2026-12-22T21:32:51.952305+08:00	V31	Oldest reservation bounds age but hurts walking_xyz vs greedy	Keep both locked comparisons	volume_results/coverage_check/summary.csv	Primary failed; cyclic beaten on four suffixes
 2026-12-22T21:32:51.952305+08:00	V32	Allow local changes in both histories	Test extra exterior work in a different 3D mapper with moving dependency region	SERVICE.md	Lock before scoring; frames 320..639
+2026-12-22T21:36:53.008916+08:00	V32	Incremental updates made every interval	449 mixed transitions incl 273 opportunities per pass; no full-only loss	volume_results/voxel_service/summary.csv	Negative transfer; retain all timings
+2026-12-22T21:39:49.740464+08:00	V33	Isolate post-change updates after identical prefixes	Prior V27 contrasts diverged before the shock	MOTION.md	Freeze controls and sham before scoring

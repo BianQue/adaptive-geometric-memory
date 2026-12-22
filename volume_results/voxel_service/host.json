@@ -1,0 +1,9 @@
+{
+  "host": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "python": "3.12.12",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "revision": "9f56bc62b12dfaae93811ece6aa23d2c2d5b9baf"
+}
