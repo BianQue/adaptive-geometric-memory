@@ -5,7 +5,7 @@ const N: usize = W * W;
 const KEYS: usize = N / 32;
 const R: usize = 4;
 const HALF: [usize; 9] = [0, 2, 3, 3, 4, 3, 3, 2, 0];
-const MODES: [&str; 18] = [
+const MODES: [&str; 21] = [
     "scan",
     "bits",
     "memo",
@@ -24,6 +24,9 @@ const MODES: [&str; 18] = [
     "retain",
     "prior",
     "history",
+    "epoch",
+    "push",
+    "pull",
 ];
 #[derive(Default)]
 struct Stat {
@@ -148,6 +151,7 @@ struct Memory {
     tag: Vec<u16>,
     seen: Vec<u8>,
     epoch: u8,
+    changed: Vec<u8>,
     stat: Stat,
     known: Vec<u32>,
 }
@@ -172,8 +176,9 @@ impl Memory {
             tag: vec![u16::MAX; if mask { cap } else { 0 }],
             seen: vec![0; if mask || mode >= 14 { cap } else { 0 }],
             epoch: 0,
+            changed: vec![0; if mode == 20 { KEYS } else { 0 }],
             stat: Stat::default(),
-            known: vec![0; if mode >= 9 { KEYS } else { 0 }],
+            known: vec![0; if (9..=17).contains(&mode) { KEYS } else { 0 }],
         }
     }
     fn row(&self, k: usize) -> u64 {
@@ -215,7 +220,10 @@ impl Memory {
     }
     fn update(&mut self, delta: &[usize]) {
         self.stat = Stat::default();
-        self.epoch += 1;
+        self.epoch = self
+            .epoch
+            .checked_add(1)
+            .expect("start a new window before epoch wrap");
         self.stat.updates = delta.len();
         if self.mode == 2 {
             self.memo.fill(0)
@@ -250,7 +258,25 @@ impl Memory {
                 })
             }
         }
-        if self.mode >= 13 {
+        if self.mode == 19 && self.epoch > 1 {
+            for &p in delta {
+                affected(p, |k| self.seen[k] = 0);
+            }
+        }
+        if self.mode == 20 && self.epoch > 1 {
+            for &p in delta {
+                let x = p % W;
+                let k = key(p);
+                self.changed[k] = self.epoch;
+                if x % 32 < R && x >= 32 {
+                    self.changed[k - 1] = self.epoch;
+                }
+                if x % 32 >= 32 - R && x < W - 32 {
+                    self.changed[k + 1] = self.epoch;
+                }
+            }
+        }
+        if (13..=17).contains(&self.mode) {
             if self.mode >= 14 {
                 self.ctrl.advance(self.epoch, self.mode, delta.len());
             }
@@ -310,6 +336,28 @@ impl Memory {
             }
             3 => self.cache[k] & bit != 0,
             7 => self.memo[p] > 0,
+            18..=20 => {
+                let last = self.seen[k];
+                if last != self.epoch {
+                    let reuse = last != 0
+                        && match self.mode {
+                            19 => true,
+                            20 => (0..9).all(|i| self.changed[k + i * 8 - 32] <= last),
+                            _ => false,
+                        };
+                    if reuse {
+                        self.stat.cross += 1;
+                        self.stat.hits += 1;
+                    } else {
+                        self.cache[k] = self.word(k);
+                        self.stat.build += 1;
+                    }
+                    self.seen[k] = self.epoch;
+                } else {
+                    self.stat.hits += 1;
+                }
+                self.cache[k] & bit != 0
+            }
             9..=17 => {
                 if self.mode >= 14 && self.seen[k] != self.epoch {
                     self.ctrl.unique += 1;
@@ -389,9 +437,12 @@ fn main() {
     let args: Vec<_> = env::args().collect();
     let site = &args[1];
     let num: usize = args[2].parse().unwrap();
-    let runtime = args.get(3).is_some_and(|v| v == "runtime");
+    let external = args.get(3).is_some_and(|v| v == "external");
+    let runtime = external || args.get(3).is_some_and(|v| v == "runtime");
     let follow = args.get(3).is_some_and(|v| v == "follow");
-    let methods: &[usize] = if runtime {
+    let methods: &[usize] = if external {
+        &[13, 14, 15, 17, 18, 19, 20]
+    } else if runtime {
         &[13, 14, 15, 16, 17]
     } else if follow {
         &[0, 9, 10, 11, 12, 7, 1]

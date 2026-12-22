@@ -10,6 +10,7 @@ import numpy as np
 import scipy
 
 import planner_audit as audit
+import planner_external
 import planner_follow
 import planner_price
 import planner_run as runner
@@ -37,12 +38,14 @@ def verify():
     planner_follow.run(tmp / "follow", 1)
     planner_price.run(tmp / "price", tmp)
     planner_runtime.run(tmp / "runtime", 1)
+    planner_external.run(tmp / "external", 1)
     derived = tmp.parent / (tmp.name + "-summary")
     for name, reps, windows in [
         ("", 9, 12),
         ("follow", 7, 12),
         ("price", 1, 11),
         ("runtime", 7, 11),
+        ("external", 7, 11),
     ]:
         ref = runner.OUT / name
         with (ref / "runs.csv").open() as f:
@@ -76,7 +79,7 @@ def verify():
             omit = {"ns", "rep"}
             a = fields(p, omit)
             b = fields(r, omit)
-            reps = {".": 9, "follow": 7, "runtime": 7, "price": 1}[
+            reps = {".": 9, "follow": 7, "runtime": 7, "external": 7, "price": 1}[
                 str(p.parent.relative_to(tmp))
             ]
             assert sorted(a * reps) == b and len(set(a)) == len(a), key

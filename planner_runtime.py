@@ -13,7 +13,7 @@ SITES = ["intel_runtime", "fr079_runtime", "ipblab_runtime"]
 MODES = ["simple", "flush", "retain", "prior", "history"]
 
 
-def replay(site, first, frames, alg):
+def replay(site, first, frames, alg, modes=MODES):
     stem = ROOT / f"{site}_{first}_{alg}"
     with stem.with_suffix(".actions").open() as f:
         items = list(
@@ -50,9 +50,11 @@ def replay(site, first, frames, alg):
     counts = intervals(active, dirty)
     oracle = solve(counts, 64 * flips)
     best = int(active.sum() - savings(counts, oracle) + flips[oracle].sum())
-    assert len(items) == len(frames) * len(MODES)
+    assert len(items) == len(frames) * len(modes)
     results = []
-    for mode in MODES:
+    for mode in modes:
+        if mode in ("epoch", "push", "pull"):
+            continue
         rho = 0.5
         live = set()
         prior = set()
