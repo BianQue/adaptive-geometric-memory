@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-22",
+  "queries": [
+    {
+      "url": "https://huggingface.co/api/datasets?search=robot%20force%20depth&limit=25",
+      "hits_returned": 0,
+      "ids": []
+    },
+    {
+      "url": "https://huggingface.co/api/datasets?search=active%20grasp&limit=25",
+      "hits_returned": 0,
+      "ids": []
+    },
+    {
+      "url": "https://huggingface.co/api/datasets?search=active%20perception&limit=25",
+      "hits_returned": 2,
+      "ids": [
+        "yuzhench/active-perception-sim-data",
+        "hahaws777/six-view-active-perception"
+      ]
+    },
+    {
+      "url": "https://huggingface.co/api/datasets?search=grasp%20failure&limit=25",
+      "hits_returned": 2,
+      "ids": [
+        "aHiroakiIshikawa/so101_6dof_2cameras_yellow_cube_failure_20261024_180959_negative_open_to_grasp",
+        "griffinlabs/sample-table-clearing-failure-dropped-grasp"
+      ]
+    },
+    {
+      "url": "https://huggingface.co/api/datasets?search=robot%20failure&limit=50",
+      "hits_returned": 6,
+      "ids": [
+        "mhmdyvsvf/robot-failure-recovery-logs",
+        "d3d3shan/pi05-libero-plus-robot-initial-failures",
+        "rahulmaha125/RobotFailureBench-v1",
+        "varadarajaditya/robot-failure-diagnosis-sft",
+        "sheriarty/robot-failure-diagnosis-rl",
+        "sheriarty/robot-failure-diagnosis-eval"
+      ]
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=robot%20grasp%20depth%20failure&size=15",
+      "hits_returned": 15,
+      "ids": [
+        "10722432",
+        "15356102",
+        "5510850",
+        "14829927",
+        "10514868",
+        "10581116",
+        "10722482",
+        "17336134",
+        "10594671",
+        "1154081",
+        "14211703",
+        "2625711",
+        "21137122",
+        "2561285",
+        "6367945"
+      ]
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=robot%20active%20perception%20grasp&size=15",
+      "hits_returned": 15,
+      "ids": [
+        "17569201",
+        "11520591",
+        "10589878",
+        "4781517",
+        "5510850",
+        "10722432",
+        "14729330",
+        "8340254",
+        "14829927",
+        "10514868",
+        "17569106",
+        "10581116",
+        "10722482",
+        "15356102",
+        "17336134"
+      ]
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=robot%20camera%20region%20of%20interest%20energy&size=15",
+      "hits_returned": 15,
+      "ids": [
+        "1404805",
+        "7961236",
+        "7254309",
+        "7654682",
+        "7650484",
+        "7128778",
+        "23318232",
+        "3559658",
+        "2533152",
+        "3708009",
+        "21602011",
+        "15357054",
+        "17986083",
+        "2837654",
+        "15016063"
+      ]
+    }
+  ]
+}

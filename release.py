@@ -9,6 +9,7 @@ def package():
     sources = [p for p in Path(".").iterdir() if p.suffix in
                {".py",".md",".tsv",".sha256",".typ",".pdf",".json",".txt",".html"}]
     sources += [p for p in Path("expanded").rglob("*") if p.is_file()]
+    sources += [p for p in Path("robot_results").glob("*") if p.is_file()]
     bundle = Path("geometric-memory.zip")
     with ZipFile(bundle, "w", compression=ZIP_DEFLATED) as zipfile:
         for p in sorted(sources):

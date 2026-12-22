@@ -101,10 +101,16 @@ def edges(bits):
     return np.r_[0, np.floor(np.geomspace(1, 32768, n)).astype(int)[:-1], 32768]
 
 
+def point_bins(method):
+    if method == "point_near":
+        return np.r_[np.arange(1024), 32768]
+    return edges(10)
+
+
 def build(depth, method):
     if depth.dtype != np.uint16 or depth.max() > 32767 or any(n % 16 for n in depth.shape):
         raise ValueError("Expected a tile-aligned uint16 depth image in [0,32767]")
-    if method not in METHODS+EXTRA:
+    if method not in METHODS+EXTRA+("point_near",):
         raise ValueError(method)
     if method == "local":
         return None
@@ -121,9 +127,9 @@ def build(depth, method):
         p = a.argmin(-1)
         z = ((np.searchsorted(edges(12), z, side="right")-1) << 4) | (interleave(p//8, p%8) >> 2)
     elif method != "min4":
-        bins = edges(10 if method == "point10" else bits)
+        bins = point_bins(method) if method in ("point10", "point_near") else edges(bits)
         z = np.searchsorted(bins, z, side="right")-1
-        if method == "point10":
+        if method in ("point10", "point_near"):
             z = (z << 6) | a.argmin(-1)
     return (z.astype(U) << np.arange(0, 64, bits, dtype=U)).sum(-1)
 
@@ -152,8 +158,8 @@ def bounds(code, method):
         y = ((d >> 3) & 1)*4+((d >> 1) & 1)*2
         x = ((d >> 2) & 1)*4+(d & 1)*2
         return bins[d >> 4], bins[(d >> 4)+1]-1, oy+y, ox+x, 2, 2
-    if method == "point10":
-        bins = edges(10)
+    if method in ("point10", "point_near"):
+        bins = point_bins(method)
         return bins[d >> 6], bins[(d >> 6)+1]-1, oy+(d % 64)//8, ox+d % 8, 1, 1
     bins = edges(bits)
     return bins[d], bins[d+1]-1, oy, ox, h, w

@@ -3,3 +3,4 @@
 *.gz binary
 expanded/** -text
 results/** -text
+robot_results/** -text

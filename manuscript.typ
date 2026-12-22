@@ -26,14 +26,14 @@
 == Abstract
 Can a robot discard local geometry without losing its next decision? We examine a small part of this question. A probe is clear if every depth sample in its footprint is beyond a specified reach. A coarse minimum can certify clearance but its location may be outside the footprint. We spend slack bits in a fixed 64-bit tile index on the location of an actual minimizer. For matched bounds and traversal order, finer localization cannot increase archive reads and can only help on stopped probes.
 
-Across 51,200 constructed probes on 50 measured depth maps, the first adaptive code reduced logical fine reads by 55.0% and 63.4% on near probes relative to exact minima alone, with no changed decisions. It lost to a fixed precision alternative on ETH3D. An exploratory variant exploited missing returns. Using even one previous frame as a substitute for the current index led to 430 false clearances in a moving-camera sequence. In a separate simulation, the same discrete test missed thin obstacles. A local sensing policy with compact memory completed 432 of 512 clustered tasks but only 283 of 512 dispersed tasks under the same cap. An eager policy completed 425 and 426, with 21 and 39 contacts. These results identify a conditional use for spatial memory. They do not establish a speedup or a physical safety guarantee.
+On 51,200 probes across 50 measured maps, adaptive locations reduced near-surface reads by 55.0% and 63.4% relative to minima alone, yet lost to a fixed precision code on ETH3D. On 96 previously unused UR10e views, exact minima saved 236 reads against logarithmic ten-bit depths near the surface but lost 48 under independent reaches. A short-range ten-bit code reversed the near result. We derive the exact expected read count as a function of the threshold distribution. Integrating over identical footprints preserves the reversal. In simulation, reusing summaries helped on repeated goals but exhausted the budget on dispersed ones. Archival robot outcomes test associations, not the effect of a new sensing policy. The result concerns exact retrieval from sampled grids, without a claim of speedup, contact prediction or physical safety.
 
 == Why distinguish retrieval from sensing?
 A stored view and an unobserved surface demand different remedies. Reading an old depth patch can resolve an ambiguity about where a recorded obstacle was. It cannot recover a wire that fell between sensing rays. We separate three questions: which archive requests can be skipped, what happens when the index is stale, and when should an agent spend finite new observations on local geometry?
 
 The distinction also limits the term “world model”. The system here stores spatial evidence, predicts whether a candidate descent will be blocked, checks a local patch if needed, executes a selected action in simulation and reuses or revises information. It does not learn latent dynamics, reconstruct a room, or infer the shape of unseen surfaces.
 
-#caption[*Evidence levels.* Recorded geometry with synthetic queries; a single real sequence with artificial index lag; idealized simulated actions with engine contacts. The study contains no robot trials. Results following the first comparison are exploratory.]
+#caption[*Evidence levels.* The new archive tests use robot records collected by others. Query outcomes are computed, wrench associations are retrospective, and policy interventions occur only in simulation. The initial and robot protocols are local analysis plans. Other extensions are exploratory.]
 #pagebreak()
 = What a tile can prove
 Let $D(p)$ be an integer camera-axis depth in millimetres on the sampled grid. Zero denotes an unknown return and forces a stop. A query specifies a digital disc $F$ and reach $t$ with $1 <= t < 32767$. The reference returns clear precisely when
@@ -180,15 +180,91 @@ Summary alone completed 2,190 tasks without contact in these nominal fixtures. H
 
 *Matched clearance.* Two extra grid steps correspond to a 4 mm uniform and 1 mm local allowance at the smallest cap. Thus the budget sweep changes both pitch and physical allowance. Holding routing choices fixed, a common 1 mm allowance gave 2,596 completions and 203 contacts versus 2,586 and 283 for uniform. Utility gain fell to 0.029 \[0.008, 0.054\]. This sensitivity analysis followed critique.
 #pagebreak()
+= Transfer to a robot’s recorded view
+The first experiments motivated a narrower hypothesis. Does the zero-aware code outperform `point10` for other cameras and query laws? We froze the primary comparison and trial sets locally (`ROBOT_PROTOCOL.md`, commit `2eecbd0`) before scoring the new test outcomes. This was not a public registration. The GraspNet example was a file-format pilot only. We do not use ground-truth poses or outcomes to choose queries.
+
+We took the single estimation depth from each of 96 UR10e trials collected by Consoli et al. \[13\]. A wrist-mounted D435 observed eight objects under two registration methods, two displacement regimes and three repeats. Round positive finite metres to millimetres, saturate at 32,767 and map invalid values to zero. Each map gets 128 probes of each kind with balanced radii. Near thresholds use the recorded centre for construction only. Independent thresholds are log-uniform from 400 to 8,000 before flooring. Both are artificial; neither reconstructs an executed gripper trajectory.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto,auto,auto),align:(left,right,right,right,right,right,right),
+  [Workload],[Min],[Half],[Adaptive],[Point10],[Point12],[Zeros],
+  [Near],[2,853],[2,500],[1,176],[1,352],[1,239],[1,116],
+  [Independent],[3,047],[2,671],[587],[491],[719],[539],
+  [Mask, near],[3,199],[2,866],[1,482],[1,419],[1,446],[1,314],
+  [Mask, independent],[3,072],[2,714],[680],[434],[676],[535])]
+#caption[*Table 6.* Fine tile requests per 12,288 probes. Min is `min4`. Each method uses eight index bytes per touched tile. All decisions matched direct pixels. At a zero-read cap, unresolved queries abstain. The last two rows are exploratory: sample centres with replacement inside the recorded eroded selection mask, retaining full discs. Masks were already available; their acquisition and inference are not free.]
+
+Across image-wide centres, `zeros` minus `point10` was −0.0192 reads per near query \[−0.0234, −0.0156\] but +0.00391 \[0.00293, 0.00505\] for independent reach. Paired 95% percentile intervals resample eight objects, retaining all conditions (10,000 draws; seed 4578539). These intervals describe object variation in one setup. They do not account for choosing this family of methods. Index-inclusive logical bytes for near probes were 2,031,272 versus 2,152,104.
+
+*Where savings arise.* On 3,172 clear near probes the difference was −270 reads. On 3,509 observed stops it was −41; on 5,607 footprints with holes it was +75. Independent probes gave −8, +39 and +17 respectively. Clear queries can benefit here because depth bounds differ, unlike Proposition 1. Only 154 independent probes were clear. In the masked independent condition none was clear. Thus a lower read count can accompany a workload with almost no admissible queries.
+#pagebreak()
+= Why the ordering reverses
+== Proposition 2. Each tile has one interval of demand
+Fix a recorded grid and footprint. Sort all overlapping tiles by the minimum overlapping cell lower bound $L_i$, then distance and raster order as before. Let $M_i$ be the true minimum inside the footprint on tile $i$. Write $C$ for the smallest cell upper bound with its witness wholly inside the footprint, or infinity if none. Define $B_i = min(C, min_(j<i) M_j)$ with the same convention. Under unlimited fallback, the cost at integer reach $t$ obeys
+$ R(t) = sum_i bold(1)\{L_i <= t < B_i\}, quad E R = sum_i [G(B_i)-G(L_i)]_+ , $
+where $G(k)=Pr(T<k)$ for reach $T$ conditional on this footprint.
+
+*Proof.* A tile qualifies exactly when $L_i <= t$. A global certificate excludes every read at $t >= C$. An earlier tile that really blocks at $t$ must qualify since $L_j <= M_j$. Thus the scan reaches a qualifying tile exactly when all earlier true minima exceed $t$ and there is no certificate. Taking expectations gives the second identity. Computing the intervals is an offline analysis using the original grid, not information available to a planner. #h(1fr) $square$
+
+== Fixed footprints, varying only the reach law
+After inspecting Table 6, we integrated both laws on each near footprint. Near integration uses equal probability on the two signs and uniform fractional offsets within each sign. We checked the formula against traversal for the sampled reaches and exhaustively on six fixtures at every admissible integer reach for both codes. A virtual 84-bit reference uses exact 15-bit minima and six-bit positions in every cell. Against that reference, `zeros` pays for location uncertainty; `point10` changes depth bounds and sometimes traversal order. The latter difference need not be a penalty on every query.
+
+#image("robot_results/mixture.svg",width:100%)
+#caption[*Figure 3.* Expected `zeros` minus `point10` reads. Negative values favour exact minima. With a fraction $p$ of near queries, the contrast is $p Delta_n+(1-p)Delta_i$. Its zero is 17.9% \[12.2, 23.9\] for image-wide centres and 43.5% \[29.7, 67.2\] for mask centres. Shading shows the paired object bootstrap interval for this crossing, not a confidence band for the line. All 10,000 resamples had an interior crossing in each analysis.]
+
+Per thousand image-wide probes, location cost was 8.78 near and 5.17 independent. The corresponding depth and ordering differences were 27.30 and 1.12. The same direction held in all eight objects. The crossing depends on the particular grids, locations and reach distributions. It is not a sensor setting.
+#pagebreak()
+= Quantization changes the conclusion
+An independent reviewer challenged the lower limit of the near offsets. We repeated the 12,288 image-wide probes with the same seed, locations, signs, radii and uniform variates. We changed only the lower limit of the magnitude, keeping the upper limit at 12%. The 11,670 nonzero centre pixels had a median depth of 364 mm and a median `point10` bin width of 4 mm. A 0.5% lower limit corresponds to 1.82 mm at the median; 2% corresponds to 7.28 mm before flooring. These are recorded values. We have no repeated metrology measurement of the camera noise.
+
+#image("robot_results/offset.svg",width:100%)
+#caption[*Figure 4.* Exploratory sensitivity after review. Extra reads for `zeros` relative to two ten-bit encodings. Markers are observed totals divided by query count and scaled. Lines connect sampled settings. The dotted line is the locked offset floor. All methods matched the original grid. The short-range code was chosen after inspecting UR10e.]
+
+*Two reversals.* Against the logarithmic code the difference changed from −236 reads at 0.5% to −41 at 1.5%, +4 at 1.75%, +43 at 2% and +97 at 4%. Bracketing the first sampled sign change corresponds to about 5.46–6.37 mm at the median centre, not a universal threshold. Each setup has its own distribution of true footprint minima.
+
+The second comparator stores six location bits and ten bits for the smaller of the cell minimum and 1,023. The last bin covers 1,023–32,767, with exact fallback. At the original near setting it needed 1,036 reads versus 1,116 for `zeros` and 1,352 for `point10`. On independent queries it needed 488 versus 539 and 491. It can be wasteful at longer range. The comparisons isolate a trade between depth precision and location, not a universal merit of coding holes.
+
+== Does a choice learned on other cameras transfer?
+We averaged the two family-weighted contrasts from Middlebury and ETH3D with equal corpus weights. A linear mixture selects `zeros` at all 101 near shares from 0 to 1 in 0.01 steps. On the integrated UR10e curves this disagreed with the lower-cost code at 18 shares on the image and 44 within the selected masks. Average excess over the better code at each share was 0.38 and 1.42 reads per thousand probes. These are deterministic sensitivity points, not 101 independent experiments. This transfer diagnostic was added after seeing UR10e.
+#pagebreak()
+= What the executed trials can establish
+== Outcome denominators matter
+The UR10e folders contain 285 CSV rows but 96 final trial records. Repeated rows agree on the endpoint fields. Of 96 trials, 30 lack a feasible grasp, 31 failed suction and nine failed during retreat. The archive overview counts 35 completions (25 PPF, 10 GMCNet). The stricter `placement_success` field is true in 26 (18 PPF, 8 GMCNet). We use the latter criterion. Only 66 trials have grasp outcomes. No-feasible cases count as non-completion but never as failed physical grasps.
+
+As a diagnostic, the fraction of missing pixels produced an AUROC of 0.458 for non-completion across all runs and 0.493 among the 66 attempts. Object bootstrap intervals were \[0.338, 0.563\] and \[0.382, 0.605\]. A binary registration-method indicator gave 0.632 and 0.571, with direction suggested by published totals. The balanced PPF minus GMCNet placement contrast was +20.8 percentage points \[6.25, 33.33\] by paired object resampling. The 4D counts were 10/24 versus 5/24; 6D, 8/24 versus 3/24. Balance does not establish randomized order. This is a comparison of logged methods, not a contrast of sensing policies.
+
+== Does a stronger force transient signal failure?
+On CRIA microwave episodes 1–150 \[14\], we averaged valid 120 Hz wrench samples in each 30 Hz control step. All 80,554 steps had valid readings and timestamps increased within each trial. We excluded pilot episode 0. Scores are the maximum Euclidean step in force, the analogous torque step, step count and force restricted to the first 30 steps. Higher always indicates the hypothesized adverse outcome. Intervals resample positive and negative episodes separately with shared weights for contrasts (10,000 draws, seed 4578539, no multiplicity correction).
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+ [Endpoint],[Force],[Torque],[Length],[First 30],
+ [Failure (76/150)],[0.104],[0.277],[0.529],[0.423],
+ [Any anomaly (78/150)],[0.120],[0.296],[0.538],[0.420])]
+#caption[*Table 7.* Retrospective AUROC. The paired force minus duration difference was −0.425. Trial intervals are archived as diagnostics only because collection dependence is unknown. Two successful trials contained anomalies. These are neither collision labels nor a test of the MAIA model.]
+
+*Exploratory audit.* Successes had larger median peaks (11.31 versus 5.85) and later median relative peak times (0.91 versus 0.66). Only 48 of 78 anomalous episodes peaked before the first anomaly. Source-specific force AUROCs were 0.165 and 0.002. Earlier episode ID perfectly classified failures within both sources. Start time alone yielded 0.865 in source 0. Neither is a model feature. Trial resampling does not account for collection blocks. Reversing the score after inspection would conceal the failure of the original direction.
+#pagebreak()
+= Which comparisons are identifiable?
+For a fixed recorded depth grid, all code paths can be evaluated on exactly the same input. Their cost difference is observed in the replay. A choice of *how to acquire* the grid changes what is observed, when it is observed and possibly what the robot does next. Encoded bytes are not measured joules.
+
+== An observational equivalence argument
+Let $H$ be the pre-action history, $A$ a sensing and control decision, and $Y$ binary task success. Suppose a target policy chooses an unlogged action on a set of histories of positive probability. Construct two mechanisms that agree on the distribution of all recorded histories, actions and outcomes. On just the unsupported pairs, set the potential success of that action to zero in one mechanism and one in the other. Every recorded statistic remains identical. The target values differ by the target probability mass on those pairs for a single decision with fixed history distribution.
+
+For illustration, the empirical reference in the 96 UR10e records is 26/96 under the strict definition. If an alternative acquisition and control regime is wholly unsupported, its average binary success on those same requests is bounded only by zero and one. Its difference from the reference can range from −26/96 to +70/96. These are logical bounds, not a confidence interval or a claim that either extreme is plausible. The argument does not require a robot to test archive retrieval.
+
+To evaluate a new policy from logged actions instead, one would need a consistent intervention definition, outcome ascertainment, conditional exchangeability, overlap at the relevant histories, and known or defensibly estimable action probabilities for weighting \[15\]. For a sequential policy these conditions must hold along its induced histories. A simulator can impose missing response laws; replay cannot verify them. A camera reporting full images cannot establish the latency or noise of instrument-level regional readout by software cropping.
+
+== Evidence needed to revise this conclusion
+The archive search covered named benchmarks and a bounded screen of public catalogues. The repository records queries and access limitations. We found no matched regional and full-frame interventions with calibrated sensor cost, independent contact traces and final task outcomes in the inspected releases. This is a statement about those records. A source with randomized acquisition, or sufficiently supported logged decisions with validated measurement and assignment models, could change it. A physical sensor bench alone could resolve the cost question. It would not by itself establish a change in contact risk.
+#pagebreak()
 = Interpretation and prior work
 Hierarchical visibility tests \[1\], depth compression \[2\] and masked occlusion culling \[11\] already exploit the spatial structure of depth. Range-extremum encodings \[12\] address the position of an extremum in arbitrary rectangles without consulting the array. Our narrower question permits archive fallback and asks for one threshold decision on a footprint. The position prefix is evidence for rejection, not a depth approximation for rendering. We make no general lower-bound or algorithmic priority claim.
 
 RAPPIDS \[3\] uses depth measurements for trajectory-dependent free-space tests. FOUND-IT \[8\] adjusts scene-graph granularity to the task. VA-TAMP \[9\] interleaves sensing and planning using persistent object memory. StageCraft \[10\] explicitly combines task-relevant reconstruction, simulation rehearsal, execution feedback and asset reuse. Integration alone is not an open priority claim. Our fixed-candidate task does not compare robot success with any of those systems. No JPEG-like compression ratio or learned latent world model is evaluated.
 
-The results narrow the design question. A good archive index can avoid many lookups by making negative decisions cheap, especially when unknown samples count as blockers. Such an index does not explain how to acquire missing geometry. Under a fixed sample cap, the same summary can help when goals recur, yet leave too little budget for distant goals. Storing full patches reduced repeat observations slightly in the clustered experiment. Choosing a policy requires valuing abstentions and contacts separately. The present data do not identify a universal optimum.
+The results narrow the design question. A location can certify a stop without a read, but the near advantage over ten-bit depths came mainly from clear probes. Such an index does not explain how to acquire missing geometry. Under a fixed sample cap, the same summary can help when goals recur, yet leave too little budget for distant goals. Storing full patches reduced repeat observations slightly in the clustered experiment. Choosing a policy requires valuing abstentions and contacts separately. The present data do not identify a universal optimum.
 
 == Limits and decisive next experiment
-The controller uses hand-specified rules and a fitted threshold. It neither reconstructs hidden articulated geometry nor predicts contact forces. The measured archives lack paired actions and contact outcomes, and the simulated camera assumes independent access to arbitrarily located patches at fixed pitch. Neither test establishes deployment latency. Forget, summary, full cache and the local window share the fine pitch. The uniform grid changes pitch and margin. A denser mask, tuned quantizers or a more capable selector could change the ranking. Static fixtures limit extrapolation.
+The controller uses hand-specified rules and a fitted threshold. It neither reconstructs hidden articulated geometry nor predicts contact forces. The measured archives lack paired acquisition policies with independent contact outcomes, and the simulated camera assumes independent access to arbitrarily located patches at fixed pitch. Neither test establishes deployment latency. Forget, summary, full cache and the local window share the fine pitch. The uniform grid changes pitch and margin. A denser mask, tuned quantizers or a more capable selector could change the ranking. Static fixtures limit extrapolation.
 
 An external test should pair synchronized, calibrated coarse and local measurements with independently recorded clearance and contact outcomes. Randomize the policy within layout blocks. Include thin, specular and moved objects, a registered-memory baseline, and a trained active-sensing policy. Charge acquisition, repositioning and computation. Freeze evaluation scenes and costs before access. Panel review and a power calculation using physical pilot variance should precede confirmatory testing. This draft cannot substitute for those measurements.
 
@@ -211,6 +287,12 @@ The protocol is a local plan and not a public preregistration. Code, determinist
 + Yi, Y. et al. Rehearse Before You Act: Closed-Loop Scene Reconstruction for Robotic Manipulation. Preprint (2026). #arx("2612.04330")
 + Hasselgren, J., Andersson, M. & Akenine-Möller, T. Masked Software Occlusion Culling. High-Performance Graphics (2016). #doi("10.2312/hpg.20161189")
 + Golin, M. et al. Encoding 2-D Range Maximum Queries. Preprint (2011). #arx("1109.2885")
+
++ Consoli, L., Ferrari, A. & Carricato, M. From Registration to Manipulation: Evaluating Point Cloud Registration Methods for Robotic Pick-and-Place. Zenodo (2026). #doi("10.5281/zenodo.22874375")
++ Qiao, Y. et al. MAIA: Anticipating Interaction Anomalies in Contact-Rich Manipulation via Multimodal World Models. Preprint (2026). #arx("2610.21686"). CRIA, revision `af288f2`.
++ Swaminathan, A. & Joachims, T. Counterfactual Risk Minimization: Learning from Logged Bandit Feedback. ICML (2015). #link("https://proceedings.mlr.press/v37/swaminathan15.html")[PMLR 37].
++ Thoduka, S., Gall, J. & Plöger, P. G. A robot dataset of successful and failed placement executions. Zenodo (2021). #doi("10.5281/zenodo.4578539")
++ Back, S. et al. GraspClutter6D: A Large-scale Real-world Dataset for Robust Perception and Grasping in Cluttered Scenes. #arx("2504.06866"). Related benchmark in \[13\]; no offline trials used.
 
 == Reading the results
 `expanded/raw` contains one compressed table per view. The column `min` is the hidden dense reference and is never a traversal input. `roi` counts touched tiles. `global` is the entire image size in tiles, a bookkeeping reference rather than a competing strategy. `summary.csv` and `contrasts.csv` use family weighting; `strata.csv` weights individual queries. `temporal.csv`, `contact.csv` and `board.csv` contain the stress tests. A negative pick denotes abstention. The retained payload in `board.csv` counts values only.

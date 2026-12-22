@@ -1,0 +1,13 @@
+target,score,positive,negative,estimate,low,high
+failure,force,76,74,0.104018,0.051031,0.164296
+failure,torque,76,74,0.276849,0.197537,0.363087
+failure,length,76,74,0.528894,0.437053,0.622244
+failure,first30,76,74,0.422831,0.330903,0.516896
+failure,force_minus_length,76,74,-0.424876,-0.540458,-0.308582
+failure,force_minus_first30,76,74,-0.318812,-0.422835,-0.214794
+anomaly,force,78,72,0.12037,0.063925,0.184117
+anomaly,torque,78,72,0.296474,0.213675,0.381949
+anomaly,length,78,72,0.537749,0.445958,0.631328
+anomaly,first30,78,72,0.419516,0.327809,0.513537
+anomaly,force_minus_length,78,72,-0.417379,-0.533307,-0.301549
+anomaly,force_minus_first30,78,72,-0.299145,-0.402782,-0.19533

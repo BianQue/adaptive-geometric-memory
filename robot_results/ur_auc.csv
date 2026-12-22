@@ -1,0 +1,7 @@
+population,target,score,positive,negative,estimate,low,high
+all,failure,holes,70,26,0.458242,0.327459,0.595604
+all,failure,gmcnet,70,26,0.631868,0.521978,0.737363
+executed,failure,holes,40,26,0.493269,0.350962,0.6375
+executed,failure,gmcnet,40,26,0.571154,0.450962,0.685577
+executed,grasp_failure,holes,31,35,0.446083,0.307834,0.590783
+executed,grasp_failure,gmcnet,31,35,0.615207,0.499078,0.731336

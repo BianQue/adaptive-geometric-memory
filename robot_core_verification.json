@@ -1,0 +1,32 @@
+{
+  "scope": "excluding HSR",
+  "input_manifest": "ebe44634d14850ac604940813a71afba568254aff7655f90b9f54c564427e95c",
+  "matched_files": 25,
+  "outputs": {
+    "choice.csv": "bf199ce5a20fd6214c18bba76a293992fea5fcf5881c58ca9fb590f4b2275353",
+    "choice_curve.csv": "f6589f2fd5d98cf8d2e09e8a6befa7d154aca2b297a3641039fa5d8f541d2d40",
+    "cria.csv": "136871eef0d9d3151829d5d099dc0f077ca6c159b36689695bac6fc82ec38176",
+    "cria_auc.csv": "493edea503861ff286b53870536f7bd3b76930dfd8a39817e004851a87619dbf",
+    "cria_diagnostics.csv": "6f8985999d41402893a18eac9f9b548603dce560dd75540c1d23e05b0fa73ef9",
+    "cria_strata.csv": "a1f104ef2f1199f5dd81ed7154de7647ca29086191f114bcbca3fff53cfc6fb9",
+    "grasp_summary.csv": "ff02d575c51c46f4718d3ed67c123a593ad2fce5732dcd084a30aee3cfe3df76",
+    "grasp_tiles.csv": "112ddca9ad7a7a0d988ba68a00c0ba795f6d31a4073284e9b9846c80395f7416",
+    "mask_inputs.csv": "1c8038921fdfea85a3e251932c24cdc670889fc2aa9442d662acbe3a72e66ed6",
+    "mask_summary.csv": "6f818a3839d3c0a36763f710af758de2e17ecf89a723b7876a64bd77ddfe040c",
+    "mask_tiles.csv": "96d61468db70b49edf10ded84d3f3faeb4c183cff9200999dc80fe3e8d5161c9",
+    "mixture.svg": "43f213bf4a6f4b76c9b3f19ae71f646ad8012354e6c81ef39cc9fc5aae3f1276",
+    "offset.csv": "d1f6b272a681a660877aaafda3615d9f94c79ab12570237d8c48f080c601adc0",
+    "offset.svg": "a2fb493306392e0f68993e22c8c6d8ee05b4b16db777e33a9a8bcd70edaf991b",
+    "offset_trials.csv": "179fd81b902eb9feff12bed6f8828a152a285d017054d75ae2ef910f0385e05b",
+    "reach_check.csv": "f72d82c148965b5cab77e6cca2dc0e7c43b504739f550af174fb3a4436cb669e",
+    "reach_integral.csv": "72a1dc4aeaab5234b498ff643843b45d3699c104c7dc34738b7f90db19ccc514",
+    "reach_mixture.csv": "959382085e938ed34d18f1aff83ffa91d0167edb49a94ce13ca75ceae0123321",
+    "reach_summary.csv": "bacd1095c48aee3ac32d1f15707f89cc5d9e062c726f5513b9d6f27cc24e49aa",
+    "registration.csv": "9e6cc31f4e2c7d54eba31a413083e5f5605ca863750cb262199f7314c1e252ed",
+    "ur.csv": "609d237f7a0e7f8e0c02b115be6be9776f4346c39ca8259398f0aff4e45bd7ae",
+    "ur_auc.csv": "e0b51db2e5290e86bc0820d6b6abd7ba11b6ed6ecf4ea70060864ec39f1d01ce",
+    "ur_cluster.csv": "18c28b18efd314e1cd8cb9dd550bb9c3e06a94fb63118e08293e65ebbdcaf71d",
+    "ur_summary.csv": "70d16b364c50308a48abc1249c603726b67a1be746db394043388c34ca8db6ed",
+    "ur_tiles.csv": "f0d4c6e88eee39e6efabbc1f4d463d033f5b4e978a500e765de716acabfa9e94"
+  }
+}

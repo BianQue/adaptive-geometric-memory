@@ -4,9 +4,24 @@
 
 This repository accompanies a computational study of adaptive geometric memory. It includes the manuscript, depth-query and MuJoCo experiments, per-query results, and scripts for reproducing the figures. The paper is a research draft and has not been submitted.
 
-**状态：可复现的计算研究稿，未投稿。** 这项实验研究的是固定容量的几何记忆，和一台模拟设备如何在粗扫与局部精扫之间分配有限采样。没有训练通用世界模型，也没有进行机器人实物试验。
+**状态：可复现的计算研究稿，未投稿。** 这项实验研究的是固定容量的几何记忆，和一台模拟设备如何在粗扫与局部精扫之间分配有限采样。新一轮分析使用其他团队采集的真实机器人记录，没有自主执行任何新实物干预。
 
 [首轮计划](PROTOCOL.md)之后，依次追加了[编码修订](FOLLOWUP.md)、[连续任务](BOARD.md)、[审稿补充实验](REVIEW_PLAN.md)和[策略选择](POLICY.md)。这些计划没有公开注册。[决策日志](decisions.tsv)记录哪些设计受前一轮数据影响。[文献记录](source_records.json)保存检索到的原始书目信息，部分是查重时读过但未在正文引用的预印本。
+
+## 真实机器人归档扩展
+
+[七项假设与最低证据](ROBOT_PROTOCOL.md) · [数据源、许可与筛选](ROBOT_DATA.md) · [正式和探索性结果](robot_results/) · [复算清单](robot_core_verification.json)
+
+新稿的主张是给定归档深度、固定圆盘和探测距离分布时，能计算每块数据何时被读取。UR10e 的 96 张真实抓取前深度图上，六种等字节编码都与直接逐像素判定一致。相对 `point10`，`zeros` 在近表面少读 236 块，在独立距离多读 48 块。把偏移下限从 0.5% 改为 2% 或更换量化器均会反转原优势。CRIA 的 150 次试验揭示力峰与任务结局的关系受采集条件和时序影响。合成查询不是已执行动作。因果边界和负结果见英文稿。
+
+```powershell
+uv pip install --python .venv/Scripts/python.exe -r requirements-robot.txt
+.venv/Scripts/python -u robot_reproduce.py --fetch
+```
+
+The core command downloads the 150 CRIA episodes, selected UR10e zip members and the GraspNet example for noncommercial research. See provider restrictions in `ROBOT_DATA.md`. It verifies 728 input hashes and runs the six fixed codecs, zero-budget test, trial scores, mask probes, threshold integration, exhaustive fixtures, offset and method contrasts, and the exploratory transfer rule using `expanded/summary.csv`. It writes to a fresh folder and compares 25 files with `robot_results`. Omit `--fetch` to use a local cache. The local lock is commit `2eecbd0`. No test set was publicly preregistered. The robot extension requires the separate lock above; the original pipeline below still uses the original lock.
+
+`ur_tiles.csv` contains per-trial strata. `ur_summary.csv` and `mask_summary.csv` use the `ref` column for contrasts. Read `far` as independent reach, not necessarily more distant. `offset.csv` uses −1 for that control; intervals are reads per query, `delta` is the total. `choice.csv` reports average regret against the better code at each of 101 shares, not observed device cost. `ur_auc.csv` distinguishes all and executed runs; `cria_strata.csv` includes the deliberately leaky negative-ID diagnostic. Trial bootstrap intervals for CRIA are conditional diagnostics, not population inference.
 
 ## 先看结果
 
