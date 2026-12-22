@@ -4,3 +4,4 @@ data/
 *.pyc
 rerun/
 /geometric-memory.zip
+/planner/target/
