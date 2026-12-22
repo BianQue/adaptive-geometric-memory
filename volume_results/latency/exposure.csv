@@ -1,0 +1,8 @@
+case,mode,runs,censored,miss,effective
+intact,cache,192,0,0,0
+burst,cache,192,4,456,129
+burst,roi,192,5,30,10
+burst,drop,192,11,1123,526
+spaced,cache,192,26,2173,815
+spaced,roi,192,13,2,1
+spaced,drop,192,13,1124,350

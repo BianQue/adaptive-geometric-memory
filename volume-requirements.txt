@@ -7,3 +7,4 @@ pymupdf==2.3
 requests==2.34.2
 scipy==1.18.1
 typst==0.15.2
+psutil==7.2.2

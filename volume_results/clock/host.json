@@ -1,0 +1,59 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "python": "3.12.12",
+  "numpy": "2.5.5",
+  "mujoco": "4.2.0",
+  "psutil": "7.2.2",
+  "revision": "eef5e516aa7605a8107470188d4d2e8acec0a34a",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "kernel": "4b10499aefd867148cfd626011201c64d8728bb569011238d22230c2e415f28d",
+  "sources": {
+    "volume.rs": "6a183f42085c2bad4fd99cdc23167c655b3efcd78ff8cfbbc805a6875ff770d9",
+    "volume.py": "d23be281d400fceb58f8cf86637590d7c14758f05c5be416192cdded76b3e074",
+    "volume_dynamics.py": "87d88106263e6308ded3879dc9e41a7a083c2ca8d214658ed417921f56a1e2cd",
+    "volume_clock.py": "38b0fab5fdea663acf2ba80fb6b6d7616b3b5e6702ec0c26aacf678a75d58f4d"
+  },
+  "passes": [
+    {
+      "pass": 1,
+      "start_utc": "2026-12-22T11:01:42.254537+00:00",
+      "seconds": 22.61437200000364,
+      "cpu_pct": 34.9,
+      "ticks": 86022,
+      "sha256": "2b7435893e692b79a0e8262721be548d84f08a254d967450b49b96f00751eb1c"
+    },
+    {
+      "pass": 2,
+      "start_utc": "2026-12-22T11:02:04.876067+00:00",
+      "seconds": 21.80947549999837,
+      "cpu_pct": 30.0,
+      "ticks": 90013,
+      "sha256": "c70f28530d04bdda66172d19aed36f8769bfbdbfc778ad8c921d0b1eff014944"
+    },
+    {
+      "pass": 3,
+      "start_utc": "2026-12-22T11:02:26.693216+00:00",
+      "seconds": 21.261879199999385,
+      "cpu_pct": 28.2,
+      "ticks": 87442,
+      "sha256": "1ecea65514b1b7770d5805abc55e38d767a139971ff34ebcd4ed454d12d34caf"
+    },
+    {
+      "pass": 4,
+      "start_utc": "2026-12-22T11:02:47.961728+00:00",
+      "seconds": 23.07952600000135,
+      "cpu_pct": 33.3,
+      "ticks": 87812,
+      "sha256": "11ce36191af524c1841fac562f28805a742da0ccbe321377d6f26e22b7215e7a"
+    },
+    {
+      "pass": 5,
+      "start_utc": "2026-12-22T11:03:11.050789+00:00",
+      "seconds": 19.965743900000234,
+      "cpu_pct": 27.6,
+      "ticks": 89710,
+      "sha256": "2c80680583a5941d190cdf39bc0ff817bb33ab337a0436323a450fb45cfe429f"
+    }
+  ]
+}
