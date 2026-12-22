@@ -59,10 +59,12 @@ class Partial:
         return out, len(selected)
 
 
-def run(out):
+def run(out, versions=False):
+    if versions:
+        import volume_versions as vv
     out.mkdir(parents=True, exist_ok=False)
     model = scene()
-    rng = np.random.default_rng(74019)
+    rng = np.random.default_rng(12742 if versions else 74019)
     gold = {}
     with gzip.open(out / "trace.csv.gz", "wt", newline="", compresslevel=4) as f:
         w = csv.writer(f, lineterminator="\n")
@@ -95,14 +97,15 @@ def run(out):
                 "digest",
                 "dirty",
                 "mask",
+                *(["comparisons", "slots", "reuse"] if versions else []),
             ]
         )
-        for seed in SEEDS:
+        for seed in vv.SEEDS if versions else SEEDS:
             phase = int(rng.integers(60))
             world = Tunnel(seed, "moving")
             for case in CASES:
-                for mode in MODES:
-                    policy = Partial(mode)
+                for mode in vv.MODES if versions else MODES:
+                    policy = vv.Versions(mode) if versions else Partial(mode)
                     a = run_episode(
                         model,
                         seed,
@@ -112,6 +115,20 @@ def run(out):
                         intervention=Edits(case, phase),
                         scheduler=policy,
                     )
+                    if versions and mode in ("discard", "front"):
+                        check = run_episode(
+                            model,
+                            seed,
+                            "cache",
+                            0,
+                            "coast",
+                            intervention=Edits(case, phase),
+                            scheduler=Partial(mode),
+                        )
+                        assert all(
+                            r[:11] == v[:11] and r[12:] == v[12:]
+                            for r, v in zip(a, check, strict=True)
+                        )
                     b = run_episode(
                         model, seed, "rebuild", 0, "coast", forced=[r[10] for r in a]
                     )
@@ -134,8 +151,8 @@ def run(out):
                         w.writerow(
                             [seed, phase, case, mode, *v[:11], r[12], *v[13:], *meta]
                         )
-    print("V12 dense states", len(gold), flush=True)
-    summary(out, out)
+    print("V13" if versions else "V12", "dense states", len(gold), flush=True)
+    (vv.summary if versions else summary)(out, out)
 
 
 def summary(src, out):
