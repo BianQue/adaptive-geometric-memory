@@ -4,7 +4,7 @@
   set page(paper: "a4", margin: (x: 23mm, top: 24mm, bottom: 22mm),
     header: [#set text(8pt,fill:navy,font:"Libertinus Serif")
     ROBOTICS   /   COMPUTATIONAL STUDY #h(1fr) GEOMETRIC MEMORY  /  RESEARCH DRAFT #line(length:100%,stroke:0.45pt+navy)],
-    footer: context [#set text(size:8pt,fill:navy); 22 December 2026  #h(1fr) RESEARCH DRAFT    /    #counter(page).display("1")])
+    footer: context [#set text(size:8pt,fill:navy); 23 December 2026  #h(1fr) RESEARCH DRAFT    /    #counter(page).display("1")])
   set text(font:"Libertinus Serif",size:10.7pt,fill:rgb("#1c2a36"),lang:"en")
   set par(leading:.57em,justify:true)
   set heading(numbering:none)

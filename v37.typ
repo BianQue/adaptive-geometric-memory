@@ -1,7 +1,7 @@
 #import "paper_style.typ": data, caption
 = Does the reservoir gain transfer to pursuit?
 
-In V35, continued fitting of a recurrent predictor helped the gantry in one speed assignment. In V37, a simulated cart tracked a moving target more closely when the reservoir kept learning. Much of that benefit also appeared when the target dynamics stayed the same. Only the faster target showed a clear additional gain.
+Continued fitting of a recurrent predictor helped the gantry in one speed assignment. In pursuit, a simulated cart tracked a moving target more closely when the reservoir kept learning. Much of that benefit also appeared when the target dynamics stayed the same. Only the faster target showed a clear additional gain.
 
 == A common start with noisy position measurements
 
@@ -9,7 +9,7 @@ A target moved along a line toward a new random waypoint every 1.2 seconds. Its 
 
 For each of 64 independent seeds, all carts followed the current measurement for 64 steps while the predictors learned. We then slowed or accelerated the target's response to its waypoints, or kept it unchanged in sham. Each seed supplied the same waypoints and noise in all three cases. The cart began following a forecast four steps ahead. We measured mean absolute separation over the next 128 steps.
 
-We paired continued fitting with weights frozen just before the switch. Both carts kept receiving measurements, updating lag or recurrent state and correcting their own motion. We used recursive least squares (RLS), segmented regression and the 16-unit reservoir from V35. We trained a new reservoir readout on 16 separate nominal trajectories. Only the readout could adapt.
+We paired continued fitting with weights frozen just before the switch. Both carts kept receiving measurements, updating lag or recurrent state and correcting their own motion. We used recursive least squares (RLS), segmented regression and the 16-unit reservoir from the gantry. We trained a new reservoir readout on 16 separate nominal trajectories. Only the readout could adapt.
 
 #data(([Predictor], [Sham], [Slow], [Fast], [Slow less sham], [Fast less sham]),
 [RLS], [−41.9], [19.0], [7.7], [60.9], [49.6],

@@ -29,13 +29,24 @@ def package():
     ]
     sources.extend(
         Path("volume_results") / folder / "steps.npz"
-        for folder in ("v37", "v44", "v47")
+        for folder in ("v37", "v44", "v47", "v50")
     )
     sources.extend(Path("volume_results/v46") / f"block{i}.npz" for i in range(8))
     sources.extend(
         Path("upstream/feedforward") / name
         for name in ("LICENSE", "SOURCE.md", "mekf.py", "replay.py")
     )
+    sources += [
+        Path("volume_results/v50/README.md"),
+        Path("volume_results/v51/decisions.tsv"),
+    ]
+    if Path("volume_results/v52/archives.json").exists():
+        sources.extend(
+            Path("volume_results/v52") / f"{scene}.npz"
+            for scene in ("xyz", "rpy", "360", "desk2", "floor", "room")
+        )
+        sources.extend(Path("volume_results/v52").glob("*.tsv"))
+        sources.extend(Path("volume_results/v52").glob("*.md"))
     bundle = Path("geometric-memory.zip")
     with ZipFile(bundle, "w", compression=ZIP_DEFLATED) as zipfile:
         for p in sorted(sources):

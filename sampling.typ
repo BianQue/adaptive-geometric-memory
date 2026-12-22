@@ -1,9 +1,9 @@
 #import "paper_style.typ": *
-#let title = "Observation Age and Reconstruction Error in Recorded Depth Streams"
+#let title = "Selective Feedback and Exploration in Depth Sampling"
 #set document(title:title,author:"Research draft")
 #show: body => paper(title,body)
 
-We test whether a feedback rule that chooses *what to observe* can maintain a depth image. SampleDepth [1] predicts sampling masks for depth completion. We instead use latest observed values, without a completion network, and test starvation under a simple budget. Age bounds [2] concern freshness, not reconstruction accuracy.
+A sampler learns from the tiles it chooses. Can a different source of training feedback improve reconstruction on a fixed budget? SampleDepth [1] predicts sampling masks for depth completion. We instead use latest observed values, without a completion network, and test starvation under a simple budget. Age bounds [2] concern freshness, not reconstruction accuracy.
 
 V28 initialized all 192 tiles, each 40 × 40 pixels, then requested 24 distinct tiles before seeing the next frame. The policy receives only these samples. A separate scorer sees the whole frame. Valid depth incurs absolute error capped at 500 mm and divided by 500; a validity mismatch costs one, two missing values zero. A ridge fit predicts tile loss from age, innovation per elapsed frame, neighbour innovation, missing fraction and an age interaction using revealed residuals and discount 0.95. The baseline cycles in row order. Oldest-first ties make it identical to cycling. Each TUM movie [3] contributes 160 frames; eight Washington scenes [4] contribute 96 each. These are prerecorded views, not action-dependent sensor trajectories.
 
@@ -38,7 +38,10 @@ We reset at frame zero and score frames 2–159, after the first feedback. A dup
 
 On sitting xyz, random feedback put an average of 47.2 of the 123 never-refreshed tiles into at least one proposed set. Across all movies and repetitions each training frame required an average of 21.0 extra tile reads beyond the greedy observations. Improvement in all four movies supports a contribution from label selection conditional on the logged states. A policy that acts on those proposals will change its own future features. We do not estimate that effect here.
 
-Earlier work shows that optimal sampling for remote estimation can differ from minimizing age for Wiener [5] and Ornstein–Uhlenbeck [6] signals. The narrower question here concerns who supplies the supervision for a spatial selection rule. The privileged comparison motivates a test at equal sensing cost; it does not yet supply a competitive sampler.
+Earlier work shows that optimal sampling for remote estimation can differ from minimizing age for Wiener [5] and Ornstein–Uhlenbeck [6] signals. The narrower question here concerns who supplies the supervision for a spatial selection rule. We next test whether allowing exploration within the same sensing budget improves reconstruction over whole recordings.
+
+#pagebreak()
+#include "v52.typ"
 
 == References
 #set text(size:8.6pt)

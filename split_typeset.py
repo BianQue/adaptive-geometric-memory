@@ -1,11 +1,17 @@
-"""Compile the two standalone drafts; leave the original archive untouched."""
+"""Compile the articles and supplements; leave the original archive untouched."""
 
 from pathlib import Path
 
 import pymupdf
 import typst
 
-for name in ("control", "inference", "sampling"):
+for name in (
+    "control",
+    "inference",
+    "sampling",
+    "inference_supplement",
+    "control_supplement",
+):
     if not Path(name + ".typ").exists():
         continue
     try:

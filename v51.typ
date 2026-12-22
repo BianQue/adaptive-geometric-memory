@@ -5,7 +5,7 @@ A cell outside an outer bound is unreachable under the model. For that test we c
 
 == A product of tag sets
 
-*Proposition (V51).* At each pair $(x,h)$ store a set of possible tags per slot, including the empty symbol when possible. Their Cartesian product is a box. Suppose the view, integer budget $b >= 0$ and scan order are known at the pair and tick. Repair the first $b$ mismatches, or all if fewer. The following update contains every reachable triple.
+*Proposition (sound tag propagation).* At each pair $(x,h)$ store a set of possible tags per slot, including the empty symbol when possible. Their Cartesian product is a box. Suppose the view, integer budget $b >= 0$ and scan order are known at the pair and tick. Repair the first $b$ mismatches, or all if fewer. The following update contains every reachable triple.
 
 *Proof.* Within the box, a slot must be dirty if its set excludes the observed bit. It can be dirty if it admits a different tag. The two counts bound the number of mismatches. Every intermediate count is attainable because optional mismatches can be chosen independently. Branch to delivery if the lower count is at most $b$, with the entire view as the new cache. Branch to a miss if the upper count exceeds $b$.
 

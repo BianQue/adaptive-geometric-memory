@@ -1,12 +1,14 @@
 # Geometric computation and feedback
 
-[Inference · 13 pages](inference.pdf) · [Control · 16 pages](control.pdf) · [Sampling brief · 2 pages](sampling.pdf) · [Reproduce V41–49](ATTRIBUTION.md) · [V34–40](REVISION.md) · [Earlier checks](SPLIT.md) · [Original archive](manuscript.pdf)
+[Inference](inference.pdf) · [Supplement](inference_supplement.pdf) · [Control](control.pdf) · [Supplement](control_supplement.pdf) · [Sampling](sampling.pdf) · [Reproduce the focused studies](FOCUS.md)
 
-本轮优先检验在线学习收益的来源，同时量化限流造成的几何与决策误差。论文仍为研究稿，报告可复现的仿真、传感器回放与主机实验，尚无实机验证或独立外部复现。
+三篇稿件聚焦三个问题：变化后继续学习有多少收益，运动改变计算负载时哪些位置仍然可能到达，以及等观测预算的探索能否缓解信息饥饿。所有材料均为研究稿，尚无外部人类复现或实机执行器实验。
 
-- **Inference.** Absolute and proportional interactions rank the two shifts differently. A neural estimator repeated small benefits in eight new training blocks. Public similarity replay did not consistently beat freezing or recency. Transfer to four exogenous depth streams failed. [Results and protocol](ATTRIBUTION.md).
-- **Control.** A recovery guarantee did not guarantee current geometry. Fixed masks omitted reachable positions in an exact finite example. The expanded 20 ms host sweep recorded no misses in 7,200 calls, and local reconstruction remained faster on all paired trial medians.
-- **Sampling.** Changing only label selection improved the one-step score on four logged movies. The diagnostic needs extra observations.
+- **Inference.** Across 20 independent fits the advantage of retrieving similar examples over using the latest label declined under both full shifts. A reliable sign reversal was not established. The scale comparison, practical threshold sensitivity and failed depth transfer remain in the main article.
+- **Control.** Joint tag propagation contained every reachable state in four finite cases. On the laser replay 420 of 1,985 changed directions tied for best. After removing both full-field copies, the local crop was faster than demand-only tiles on every paired trial. No replies were late under the 20 ms deadline.
+- **Sampling.** Choosing 16 tiles greedily and eight at random reduced loss on three of six recordings against greedy and two against cycling. The joint test failed. Each policy acquired 24 of 192 tiles and updated its own cache.
+
+[Earlier evaluation](ATTRIBUTION.md) · [V34–40](REVISION.md) · [Sensor studies](SPLIT.md) · [Decision log](decisions.tsv)
 
 ## Archive through V26
 

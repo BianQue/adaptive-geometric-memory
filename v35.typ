@@ -1,7 +1,7 @@
 #import "paper_style.typ": data, caption
 = Does refitting help beyond a common approach?
 
-In V35, all three new predictors placed more loads than constant velocity when each controlled the gantry from the start. Only the recurrent predictor showed a clear gain from continued fitting in one speed assignment. None met the prespecified criterion across both assignments.
+All three new predictors placed more loads than constant velocity when each controlled the gantry from the start. Only the recurrent predictor showed a clear gain from continued fitting in one speed assignment. None met the prespecified criterion across both assignments.
 
 == One driver, three alternative forecasts
 

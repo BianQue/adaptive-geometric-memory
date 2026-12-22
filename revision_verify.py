@@ -29,6 +29,8 @@ def main():
             "volume_results/v37/steps.npz",
             "volume_results/v44/steps.npz",
             "volume_results/v47/steps.npz",
+            "volume_results/v50/steps.npz",
+            *(p.as_posix() for p in Path("volume_results/v52").glob("*.npz")),
             *(f"volume_results/v46/block{i}.npz" for i in range(8)),
         }
         assert not any(

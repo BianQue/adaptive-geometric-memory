@@ -154,3 +154,13 @@ The new application and checking code runs locally. Authorship, independent huma
 Inference now compares the sign and size of update effects on two scales, reports the support lost by matching and varies trained priors. A public nearest-example rule is tested against both freezing and recent labels. The V44 solver from that repository and the V47 replay mechanism are distinct interventions. V46 repeated the small simulated benefit across refits; V49 failed transfer on recorded depth. Only playback changed, and a sensor on a moving robot could supply a different sequence.
 
 Control now prices the map freshness guarantee on all scheduled requests, illustrates state-dependent delivery by exact joint reachability, and expands the host query without shortening the deadline. All 7,200 responses were timely; the simpler local crop still won every paired median. We found no practical advantage of rollback handling in this workload. Sampling remains a brief. Random training feedback helped on a shared logged state but consumed additional observations. [Methods, tests and limitations](ATTRIBUTION.md).
+
+## Focused revision, V50–53
+
+Inference puts the shared history and scale intervention before the results. Early schedule changes and the two-world reachability calculation moved to the supplement. The 20-block test distinguishes a consistent loss of retrieval advantage from the stronger and unsupported claim of a repeatable sign reversal. The age limit changes which observations supply supervision, not just their age. A retrospective 5 mm gain threshold was met by no slow and two fast blocks of the eight-block estimator experiment. The actual application must supply its own tolerance.
+
+Control leads with state-dependent delivery. A proof and two independently implemented propagations compare tag sets with exact reachability. In the laser study 420 of 1,985 changed deliveries were equally good on the capped geometric score. After eliminating both full field copies the local crop remained faster on every paired median; all 9,600 replies were timely. No claim about physical safety or deployed cache superiority follows.
+
+Sampling uses six new recordings. Choosing 16 tiles greedily and eight at random reduced loss on three of six recordings against greedy and two against cycling. The joint test failed. The sensor trajectory is fixed externally. These data cannot distinguish effects on stored pixels from changes in training feedback.
+
+[Protocols, evidence and rerun commands](FOCUS.md). Internal checks cannot establish transfer to a physical closed loop or replace external replication and author approval.
