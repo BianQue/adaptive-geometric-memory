@@ -1,0 +1,13 @@
+case,mode,discard,ticks,late,effective,frontier,end_late,contact,goal
+intact,cache,0,8096,0,0,0,0,6,122
+intact,cache,1,8096,0,0,0,0,6,122
+intact,roi,0,8096,0,0,0,0,6,122
+intact,roi,1,8096,0,0,0,0,6,122
+burst,cache,0,8070,293,82,0,1,7,121
+burst,cache,1,5592,2016,1214,122,126,95,33
+burst,roi,0,8096,16,7,0,0,6,122
+burst,roi,1,7931,229,216,16,16,17,111
+spaced,cache,0,7754,1458,560,0,2,18,110
+spaced,cache,1,8030,755,238,0,0,8,120
+spaced,roi,0,8096,1,1,0,0,6,122
+spaced,roi,1,8085,15,15,1,1,7,121

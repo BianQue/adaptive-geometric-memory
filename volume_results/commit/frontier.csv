@@ -1,0 +1,13 @@
+case,mode,discard,runs,ticks,locked,locked_ticks,locked_contacts,post_trigger_lock,max_lag,end_late_unlocked
+intact,cache,0,128,8096,0,0,0,0,1,0
+intact,cache,1,128,8096,0,0,0,0,1,0
+intact,roi,0,128,8096,0,0,0,0,1,0
+intact,roi,1,128,8096,0,0,0,0,1,0
+burst,cache,0,128,8070,0,0,0,0,1,1
+burst,cache,1,128,5592,122,1494,89,119,44,4
+burst,roi,0,128,8096,0,0,0,0,1,0
+burst,roi,1,128,7931,16,164,12,16,18,0
+spaced,cache,0,128,7754,0,0,0,0,1,2
+spaced,cache,1,128,8030,0,0,0,0,2,0
+spaced,roi,0,128,8096,0,0,0,0,1,0
+spaced,roi,1,128,8085,1,11,1,1,15,0
