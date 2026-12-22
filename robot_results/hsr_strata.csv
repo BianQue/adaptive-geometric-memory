@@ -1,0 +1,85 @@
+outcome,target,score,positive,negative,estimate,low,high
+Another object is significantly disturbed,anomaly,force,12,7,0.47619,0.202381,0.761905
+Another object is significantly disturbed,anomaly,torque,12,7,0.464286,0.166667,0.761905
+Another object is significantly disturbed,anomaly,visual,12,7,0.583333,0.285714,0.833333
+Another object is significantly disturbed,anomaly,length,12,7,0.589286,0.279762,0.904762
+Another object is significantly disturbed,anomaly,fusion,12,7,0.511905,0.238095,0.77381
+Another object is significantly disturbed,anomaly,force_minus_length,12,7,-0.113095,-0.583333,0.369048
+Another object is significantly disturbed,anomaly,force_minus_fusion,12,7,-0.035714,-0.238095,0.190476
+Another object is significantly disturbed|Object does not reach intended position,anomaly,force,2,7,0.571429,0.142857,1.0
+Another object is significantly disturbed|Object does not reach intended position,anomaly,torque,2,7,0.642857,0.142857,1.0
+Another object is significantly disturbed|Object does not reach intended position,anomaly,visual,2,7,0.214286,0.0,0.571429
+Another object is significantly disturbed|Object does not reach intended position,anomaly,length,2,7,0.571429,0.142857,0.857143
+Another object is significantly disturbed|Object does not reach intended position,anomaly,fusion,2,7,0.285714,0.0,0.714286
+Another object is significantly disturbed|Object does not reach intended position,anomaly,force_minus_length,2,7,0.0,-0.571429,0.571429
+Another object is significantly disturbed|Object does not reach intended position,anomaly,force_minus_fusion,2,7,0.285714,0.0,0.571429
+Another object is significantly disturbed|Object falls to the ground,anomaly,force,2,7,0.5,0.142857,0.857143
+Another object is significantly disturbed|Object falls to the ground,anomaly,torque,2,7,0.357143,0.0,0.714286
+Another object is significantly disturbed|Object falls to the ground,anomaly,visual,2,7,0.428571,0.0,1.0
+Another object is significantly disturbed|Object falls to the ground,anomaly,length,2,7,0.285714,0.0,0.857143
+Another object is significantly disturbed|Object falls to the ground,anomaly,fusion,2,7,0.428571,0.0,1.0
+Another object is significantly disturbed|Object falls to the ground,anomaly,force_minus_length,2,7,0.214286,-0.428571,0.714286
+Another object is significantly disturbed|Object falls to the ground,anomaly,force_minus_fusion,2,7,0.071429,-0.285714,0.571429
+Camera occluded,anomaly,force,5,7,0.342857,0.057143,0.714286
+Camera occluded,anomaly,torque,5,7,0.4,0.085714,0.742857
+Camera occluded,anomaly,visual,5,7,1.0,1.0,1.0
+Camera occluded,anomaly,length,5,7,0.742857,0.4,1.0
+Camera occluded,anomaly,fusion,5,7,0.942857,0.771429,1.0
+Camera occluded,anomaly,force_minus_length,5,7,-0.4,-0.8,0.057143
+Camera occluded,anomaly,force_minus_fusion,5,7,-0.6,-0.857143,-0.285714
+Object does not reach intended position,anomaly,force,7,7,0.367347,0.102041,0.714286
+Object does not reach intended position,anomaly,torque,7,7,0.408163,0.102041,0.734694
+Object does not reach intended position,anomaly,visual,7,7,0.612245,0.285714,0.897959
+Object does not reach intended position,anomaly,length,7,7,0.530612,0.204082,0.857143
+Object does not reach intended position,anomaly,fusion,7,7,0.510204,0.142857,0.826531
+Object does not reach intended position,anomaly,force_minus_length,7,7,-0.163265,-0.632653,0.326531
+Object does not reach intended position,anomaly,force_minus_fusion,7,7,-0.142857,-0.44898,0.183673
+Object does not reach intended position|Camera occluded,anomaly,force,1,7,0.285714,0.0,0.571429
+Object does not reach intended position|Camera occluded,anomaly,torque,1,7,0.285714,0.0,0.571429
+Object does not reach intended position|Camera occluded,anomaly,visual,1,7,1.0,1.0,1.0
+Object does not reach intended position|Camera occluded,anomaly,length,1,7,0.857143,0.571429,1.0
+Object does not reach intended position|Camera occluded,anomaly,fusion,1,7,0.857143,0.714286,1.0
+Object does not reach intended position|Camera occluded,anomaly,force_minus_length,1,7,-0.571429,-0.857143,-0.142857
+Object does not reach intended position|Camera occluded,anomaly,force_minus_fusion,1,7,-0.571429,-0.857143,-0.285714
+Object does not reach intended position|Object is unintentionally placed on top of another object,anomaly,force,1,7,0.428571,0.142857,0.857143
+Object does not reach intended position|Object is unintentionally placed on top of another object,anomaly,torque,1,7,0.428571,0.142857,0.857143
+Object does not reach intended position|Object is unintentionally placed on top of another object,anomaly,visual,1,7,0.142857,0.0,0.428571
+Object does not reach intended position|Object is unintentionally placed on top of another object,anomaly,length,1,7,0.571429,0.142857,0.857143
+Object does not reach intended position|Object is unintentionally placed on top of another object,anomaly,fusion,1,7,0.142857,0.0,0.428571
+Object does not reach intended position|Object is unintentionally placed on top of another object,anomaly,force_minus_length,1,7,-0.142857,-0.714286,0.428571
+Object does not reach intended position|Object is unintentionally placed on top of another object,anomaly,force_minus_fusion,1,7,0.285714,0.0,0.571429
+Object does not reach intended position|Robot is disturbed,anomaly,force,2,7,0.428571,0.0,0.857143
+Object does not reach intended position|Robot is disturbed,anomaly,torque,2,7,0.357143,0.0,0.714286
+Object does not reach intended position|Robot is disturbed,anomaly,visual,2,7,0.571429,0.0,1.0
+Object does not reach intended position|Robot is disturbed,anomaly,length,2,7,0.285714,0.0,0.857143
+Object does not reach intended position|Robot is disturbed,anomaly,fusion,2,7,0.571429,0.0,1.0
+Object does not reach intended position|Robot is disturbed,anomaly,force_minus_length,2,7,0.142857,-0.428571,0.571429
+Object does not reach intended position|Robot is disturbed,anomaly,force_minus_fusion,2,7,-0.142857,-0.714286,0.285714
+Object falls to the ground,anomaly,force,20,7,0.285714,0.107143,0.492857
+Object falls to the ground,anomaly,torque,20,7,0.45,0.185714,0.721429
+Object falls to the ground,anomaly,visual,20,7,0.771429,0.55,0.942857
+Object falls to the ground,anomaly,length,20,7,0.728571,0.492857,0.928571
+Object falls to the ground,anomaly,fusion,20,7,0.432143,0.192857,0.678571
+Object falls to the ground,anomaly,force_minus_length,20,7,-0.442857,-0.721429,-0.157143
+Object falls to the ground,anomaly,force_minus_fusion,20,7,-0.146429,-0.339286,0.035714
+Object falls to the ground|Object is unintentionally placed on top of another object,anomaly,force,1,7,0.571429,0.142857,0.857143
+Object falls to the ground|Object is unintentionally placed on top of another object,anomaly,torque,1,7,1.0,1.0,1.0
+Object falls to the ground|Object is unintentionally placed on top of another object,anomaly,visual,1,7,0.285714,0.0,0.714286
+Object falls to the ground|Object is unintentionally placed on top of another object,anomaly,length,1,7,0.0,0.0,0.0
+Object falls to the ground|Object is unintentionally placed on top of another object,anomaly,fusion,1,7,0.428571,0.142857,0.857143
+Object falls to the ground|Object is unintentionally placed on top of another object,anomaly,force_minus_length,1,7,0.571429,0.142857,0.857143
+Object falls to the ground|Object is unintentionally placed on top of another object,anomaly,force_minus_fusion,1,7,0.142857,0.0,0.428571
+Robot is disturbed,anomaly,force,6,7,0.571429,0.238095,0.880952
+Robot is disturbed,anomaly,torque,6,7,0.333333,0.0,0.714286
+Robot is disturbed,anomaly,visual,6,7,0.619048,0.261905,0.904762
+Robot is disturbed,anomaly,length,6,7,0.761905,0.47619,1.0
+Robot is disturbed,anomaly,fusion,6,7,0.547619,0.190476,0.880952
+Robot is disturbed,anomaly,force_minus_length,6,7,-0.190476,-0.571429,0.190476
+Robot is disturbed,anomaly,force_minus_fusion,6,7,0.02381,-0.23869,0.309524
+Unintended collision with environment|Robot is disturbed,anomaly,force,1,7,1.0,1.0,1.0
+Unintended collision with environment|Robot is disturbed,anomaly,torque,1,7,1.0,1.0,1.0
+Unintended collision with environment|Robot is disturbed,anomaly,visual,1,7,1.0,1.0,1.0
+Unintended collision with environment|Robot is disturbed,anomaly,length,1,7,0.857143,0.571429,1.0
+Unintended collision with environment|Robot is disturbed,anomaly,fusion,1,7,1.0,1.0,1.0
+Unintended collision with environment|Robot is disturbed,anomaly,force_minus_length,1,7,0.142857,0.0,0.428571
+Unintended collision with environment|Robot is disturbed,anomaly,force_minus_fusion,1,7,0.0,0.0,0.0

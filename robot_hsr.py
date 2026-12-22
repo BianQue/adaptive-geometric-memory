@@ -37,9 +37,20 @@ def parse(split, out):
                 continue
             name, kind = parts[1:3]
             t = trials[name]
+            if (
+                kind in ("depth", "rgb", "rendered_body")
+                or kind.endswith(".npy")
+                or kind == "annotation.json"
+            ):
+                key = "/".join(parts[2:])
+                raw = tar.extractfile(item).read()
+                digests = t.setdefault("digests", {})
+                if key in digests:
+                    raise ValueError("duplicate member")
+                digests[key] = hashlib.sha256(raw).hexdigest()
             if kind == "depth":
                 i = int(Path(parts[-1]).stem.split("_")[-1])
-                buf = tar.extractfile(item).read()
+                buf = raw
                 z = np.load(io.BytesIO(buf), allow_pickle=False)
                 assert z.shape == (480, 640) and z.dtype == np.uint16
                 if "first" not in t or i < t["first"]:
@@ -51,11 +62,9 @@ def parse(split, out):
                     raise ValueError("duplicate frame")
                 frames[i] = z[::8, ::8].copy() != 0
             elif kind == "annotation.json":
-                t["labels"] = json.loads(tar.extractfile(item).read())
+                t["labels"] = json.loads(raw)
             elif kind.endswith(".npy"):
-                t[kind] = np.load(
-                    io.BytesIO(tar.extractfile(item).read()), allow_pickle=False
-                )
+                t[kind] = np.load(io.BytesIO(raw), allow_pickle=False)
             elif kind in ("rgb", "rendered_body"):
                 i = int(Path(parts[-1]).stem.split("_")[-1])
                 t.setdefault(kind, set()).add(i)
@@ -79,6 +88,7 @@ def parse(split, out):
         str(next(iter(trials.values()))["labels"])[:350],
         flush=True,
     )
+    fingerprints = []
     rows = []
     all_geo = []
     integral = []
@@ -92,6 +102,29 @@ def parse(split, out):
         assert camera_ok and np.allclose(poses[:, 3], [0, 0, 0, 1])
         assert t["rgb"] == t["rendered_body"] == set(indexes)
         assert len(poses) == len(w) == len(indexes)
+        files = t["digests"]
+        streams = {}
+        for group in (
+            "depth",
+            "rgb",
+            "rendered_body",
+            "arrays",
+            "wrench",
+            "poses",
+            "labels",
+        ):
+            subset = [
+                (k, v)
+                for k, v in sorted(files.items())
+                if k.startswith(group + "/")
+                or (group == "arrays" and "/" not in k and k.endswith(".npy"))
+                or (group == "wrench" and k == "wrench.npy")
+                or (group == "poses" and k == "camera_matrix.npy")
+                or (group == "labels" and k == "annotation.json")
+            ]
+            assert subset
+            streams[group] = hashlib.sha256(json.dumps(subset).encode()).hexdigest()
+        fingerprints.append(dict(id=name, n=len(files), **streams))
         labels = t["labels"]["Outcomes"]
         assert isinstance(labels, list) and labels
         label = "|".join(str(x) for x in labels)
@@ -141,6 +174,7 @@ def parse(split, out):
     )
     assert len(set(r["sha256"] for r in rows)) == len(rows)
     write(out / ("hsr_" + split + ".csv"), rows)
+    write(out / f"hsr_hash_{split}.csv", fingerprints)
     if split == "test":
         from robot_sensitivity import aggregate
 
@@ -152,6 +186,15 @@ def parse(split, out):
             "anomaly",
             ["force", "torque", "length", "first30", "visual", "fusion"],
         )
+        normal = [r for r in rows if not r["anomaly"]]
+        breakdown = []
+        for label in sorted(set(t["outcome"] for t in rows if t["anomaly"])):
+            sub = [r for r in rows if r["outcome"] == label] + normal
+            for row in auc(
+                sub, "anomaly", ["force", "torque", "visual", "length", "fusion"]
+            ):
+                breakdown.append(dict(outcome=label, **row))
+        write(out / "hsr_strata.csv", breakdown)
         write(out / "hsr_auc.csv", results)
         print((out / "hsr_auc.csv").read_text())
 

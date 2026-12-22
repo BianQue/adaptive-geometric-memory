@@ -1,5 +1,4 @@
 import hashlib
-import json
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -11,19 +10,25 @@ BASE = "https://zenodo.org/records/4578539/files/"
 
 
 def getmeta():
-    path = D / "hsr.json"
-    if not path.exists():
-        for i in range(5):
-            try:
-                r = requests.get("https://zenodo.org/api/records/4578539", timeout=20)
-                r.raise_for_status()
-                obj = r.json()
-                assert obj["metadata"]["license"]["id"] == "cc-by-4.0"
-                path.write_text(json.dumps(obj))
-                break
-            except requests.RequestException:
-                time.sleep(i + 2)
-    return json.loads(path.read_text())
+    return {
+        "files": [
+            {
+                "key": "place_action_test.tar.gz",
+                "size": 4384127358,
+                "checksum": "md5:701e3b17a831eef66efae7ac1ddcd700",
+            },
+            {
+                "key": "place_action_train.tar.gz",
+                "size": 3387726028,
+                "checksum": "md5:4f1083bf76a6b3a1c83a177833097105",
+            },
+            {
+                "key": "place_action_validation.tar.gz",
+                "size": 365983836,
+                "checksum": "md5:76cb0cab741c3a55eaf662df979f4637",
+            },
+        ]
+    }
 
 
 def download(f):

@@ -1,5 +1,4 @@
 import argparse
-import csv
 import hashlib
 import json
 import tempfile
@@ -12,6 +11,7 @@ import robot_figure
 import robot_hsr
 import robot_integral
 import robot_masks
+import robot_overlap
 import robot_sensitivity
 import robot_stress
 import robot_transfer
@@ -57,14 +57,7 @@ def run(out, fetch, hsr):
         for split in ("validation", "train", "test"):
             robot_hsr.parse(split, out)
         robot_transfer.curves(out, hsr=True)
-        rows = []
-        for split in ("validation", "train", "test"):
-            with (out / f"hsr_{split}.csv").open() as f:
-                rows.extend(csv.DictReader(f))
-        assert (
-            len(set(r["id"] for r in rows)) == 121
-            and len(set(r["sha256"] for r in rows)) == 121
-        )
+        robot_overlap.audit(out)
 
 
 def compare(out, hsr):

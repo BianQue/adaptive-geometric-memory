@@ -1,0 +1,10 @@
+target,score,positive,negative,estimate,low,high
+anomaly,force,60,6,0.461111,0.238889,0.686111
+anomaly,torque,60,6,0.505556,0.236111,0.794444
+anomaly,length,60,6,0.726389,0.520799,0.9
+anomaly,first30,60,6,0.397222,0.241667,0.558333
+anomaly,visual,60,6,0.675,0.475,0.858333
+anomaly,fusion,60,6,0.561111,0.366667,0.768056
+anomaly,force_minus_length,60,6,-0.265278,-0.622222,0.116667
+anomaly,force_minus_first30,60,6,0.063889,-0.277778,0.397222
+anomaly,force_minus_fusion,60,6,-0.1,-0.252778,0.073611

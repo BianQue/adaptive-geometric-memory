@@ -1,0 +1,8 @@
+train,test,stream,identical,unique
+trial_041,trial_103,depth,1,120
+trial_041,trial_103,rgb,1,120
+trial_041,trial_103,rendered_body,1,120
+trial_041,trial_103,arrays,1,120
+trial_041,trial_103,wrench,1,120
+trial_041,trial_103,poses,1,120
+trial_041,trial_103,labels,1,61
