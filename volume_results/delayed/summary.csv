@@ -1,0 +1,17 @@
+case,mode,ticks,plans,holds,pre,hit,placed,timeout
+open,all,5631,5625,3018,6,6,10,48
+open,16,4928,4908,1291,20,20,14,30
+open,overwrite,2194,2143,151,51,51,10,3
+open,backoff,4274,6833,0,41,41,13,10
+open,shortcut,5631,5625,3018,6,6,10,48
+open,forecast,4879,4876,487,3,3,51,10
+open,static,2026,1972,16,54,54,9,1
+open,snapshot,3796,3762,338,34,34,23,7
+late,all,5623,5612,2759,11,11,0,53
+late,16,5248,5229,1244,19,19,7,38
+late,overwrite,2349,2297,304,52,52,8,4
+late,backoff,4641,6782,0,42,42,8,14
+late,shortcut,5623,5612,2759,11,11,0,53
+late,forecast,5144,5143,552,1,1,51,12
+late,static,1730,1674,0,56,56,8,0
+late,snapshot,3975,3941,373,34,34,23,7
