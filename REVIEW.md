@@ -110,3 +110,11 @@ A second simulator now supplies a different task and planner. The primary placem
 ## V18–19: verifier correction and sensitivity
 
 The initial V19 audit stopped at layout 28010, reopening, persistent, tick 35. Reverse search confused a singleton final frontier containing the start with a zero-length path. Check start equal to target directly and require end of file. No policy or simulator changed. The compressed trace at correction had SHA256 `7ae7ad3123264656c101cc4a9be716454536940f9e69f1ead2fbeeb202808e77`. V16–18 checks were unchanged. V19 retains the original contrasts, with separate post hoc sign and selected-window tables. The reopening reversal rests on four discordant pairs (p=.125). The adaptive comparison to 16 failed. These are author checks.
+
+## Independent automated review of V15–19
+
+The reviewer reproduced the V15–19 primary counts and recommended against the target journals. A current-cube history reproduced 125/127 first divergent persistent actions in V18; clearing free cells restored the current action in 119/127. These are reviewer one-step probes, not trajectory estimates. The reviewer proved the first V19 frame seals payload travel across column 9, and proposed a first-frame shortcut. Our `volume_delayed.review_probe` verified 9,499/9,499 V19 decisions. A warning about the interpretation of the four discordant pairs remains. We therefore removed the overhead bypass in the new full-height conditions, preserved paired first views in V21, and included the shortcut. Backoff failed the primary. V22 tested clock mismatch after the secondary V21 forecast pass.
+
+## Independent automated review of V20–22
+
+The reviewer recomputed all 45 contrasts (4,288 episodes), verified 464 oracle endpoints and checked 469 sampled predicted decisions with independently constructed masks. No future-state leakage or planning error was reported. The snapshot arm both lacks a velocity history and loses unseen tracks. V21 supports cumulative fitting under the specified mechanical prior. The V22 speed shift changes passage difficulty and fit together. Counterfactual claims require a controlled comparison within each physical schedule. The V20 and V22 primary gates and V21 reactive gate failed.

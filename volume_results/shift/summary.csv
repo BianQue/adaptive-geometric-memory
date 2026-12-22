@@ -1,0 +1,13 @@
+case,mode,ticks,plans,holds,pre,hit,placed,timeout
+matched,forecast,3745,3743,334,2,2,38,8
+matched,static,1406,1365,0,41,41,7,0
+matched,snapshot,2535,2501,194,34,34,10,4
+matched,16,3932,3914,977,18,18,5,25
+speed,forecast,2122,2083,99,39,39,8,1
+speed,static,1170,1123,0,47,47,1,0
+speed,snapshot,2470,2435,197,35,35,10,3
+speed,16,4291,4285,1242,6,6,8,34
+jitter,forecast,3139,3118,267,21,21,23,4
+jitter,static,1341,1297,7,44,44,4,0
+jitter,snapshot,2437,2404,153,33,33,12,3
+jitter,16,3816,3794,822,22,22,3,23

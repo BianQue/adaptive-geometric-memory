@@ -196,7 +196,9 @@ def followup_audit(out):
     import volume_clock_check
     import volume_commit
     import volume_conditions
+    import volume_delayed
     import volume_empty
+    import volume_evidence
     import volume_fan
     import volume_frontier
     import volume_gantry
@@ -205,6 +207,7 @@ def followup_audit(out):
     import volume_partial
     import volume_reopen
     import volume_repair
+    import volume_shift
     import volume_sweep
     import volume_versions
 
@@ -223,6 +226,9 @@ def followup_audit(out):
         ("sweep", volume_sweep),
         ("history", volume_history),
         ("reopen", volume_reopen),
+        ("evidence", volume_evidence),
+        ("delayed", volume_delayed),
+        ("shift", volume_shift),
     ]:
         dest = out / name
         dest.mkdir()
@@ -243,23 +249,51 @@ def followup_audit(out):
             "sweep",
             "history",
             "reopen",
+            "evidence",
+            "delayed",
+            "shift",
             "empty",
             "latency",
         }:
             assert p.read_bytes() == (ROOT / p.relative_to(out)).read_bytes(), p
-    print("Verified V8–V19 archived tables, refresh masks and version accounting")
+    print("Verified V8–V22 archived tables, refresh masks and version accounting")
+
+
+def compare_evidence(original, actual):
+    import csv
+
+    def without_time(path):
+        with path.open() as f:
+            return [
+                {k: v for k, v in r.items() if k != "ns"} for r in csv.DictReader(f)
+            ]
+
+    assert {p.name for p in original.iterdir()} == {p.name for p in actual.iterdir()}
+    for path in original.iterdir():
+        other = actual / path.name
+        if path.suffix == ".csv":
+            assert without_time(path) == without_time(other), path
+        elif path.suffix == ".gz":
+            assert gzip.decompress(path.read_bytes()) == gzip.decompress(
+                other.read_bytes()
+            )
+        else:
+            assert path.name == "host.txt"
 
 
 def replay_new(out):
     import volume_camera
     import volume_clock_check
     import volume_commit
+    import volume_delayed
     import volume_empty
+    import volume_evidence
     import volume_gantry
     import volume_gantry_verify
     import volume_history
     import volume_partial
     import volume_reopen
+    import volume_shift
     import volume_sweep
 
     volume_clock_check.replay(ROOT / "clock")
@@ -273,6 +307,9 @@ def replay_new(out):
         "sweep",
         "history",
         "reopen",
+        "evidence",
+        "delayed",
+        "shift",
     ):
         dest = out / ("rerun-" + name)
         if name == "commit":
@@ -290,6 +327,14 @@ def replay_new(out):
             volume_history.run(dest)
         elif name == "reopen":
             volume_reopen.run(dest)
+        elif name == "evidence":
+            volume_evidence.run(dest)
+            compare_evidence(ROOT / name, dest)
+            continue
+        elif name == "delayed":
+            volume_delayed.run(dest)
+        elif name == "shift":
+            volume_shift.run(dest)
         else:
             volume_partial.run(dest, versions=name == "versions")
         for p in dest.iterdir():
@@ -300,7 +345,7 @@ def replay_new(out):
                 ), p
             else:
                 assert p.read_bytes() == archived.read_bytes(), p
-    print("Checked V8 delivery replay and regenerated V11–19 deterministic records")
+    print("Checked V8 delivery replay and regenerated V11–22 deterministic records")
 
 
 def replay(out):
