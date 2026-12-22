@@ -16,10 +16,8 @@ class Transition(Challenge):
         super().__init__(stride, phase, 4)
         self.policy = policy
         self.tags = []
-        self.locations = []
 
     def observe(self, t, pos, obs):
-        self.locations.append(int(pos[0]))
         self.tags.append((1 if pos[1] >= 24 else 46) if t in self.trigger else 0)
         if self.policy == "drop":
             self.gold, _ = self.clean.query(pos, obs)

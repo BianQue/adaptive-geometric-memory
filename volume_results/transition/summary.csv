@@ -1,0 +1,8 @@
+case,mode,ticks,applied,switches,late,off,errors,contact,goal
+intact,cache,11933,0,0,0,0,0,14,178
+burst,cache,11996,1137,456,456,215,0,13,179
+burst,roi,11933,1136,455,30,30,0,14,178
+burst,drop,11337,1123,431,1123,0,0,33,159
+spaced,cache,11512,1087,2173,2173,1086,0,31,161
+spaced,roi,11933,1120,2239,2,2,0,14,178
+spaced,drop,11951,1124,2247,1124,0,0,16,176

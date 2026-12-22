@@ -1,6 +1,46 @@
-# When should a planner forget collision geometry?
+# How a geometry cache turns observation changes into missed commands
 
-[English paper](manuscript.pdf) · [Typst source](manuscript.typ) · [Protocols](PLANNER.md) · [Measurements](planner_results/) · [Gap analysis](planner_analysis/) · [Reproduction](planner_verification.json) · [Review responses](REVIEW.md)
+[Research draft](manuscript.pdf) · [Typst](manuscript.typ) · [Design and follow-ups](VOLUME.md) · [Results](volume_results/) · [Reviews](REVIEW.md) · [Decision log](decisions.tsv)
+
+三维净空查询可以保持完全一致，同时因更新成本改变仿真轨迹。在 192 个新布局中，直接丢弃命令时，集中和分散触发分别有 33 和 16 个布局发生接触。把相同时序施加到远处观测，在每步最多更新四个切片的模型中，普通缓存分别为 13 和 31 个。按查询范围验证时，两组都是 14 个。这个结果依赖模拟的更新上限。真实深度回放未通过稳定加速门槛，不能据此推断机器人安全收益。
+
+![Matched command and observation interventions](volume_results/delivery.svg)
+
+### Reproduce the 3D experiments
+
+Tested on one Windows host with Python 3.12 and optimized Rust. Run in the repository root, with Python assertions enabled. On Unix use `.venv/bin/python` and `rerun/field.so`. The compiled library is local and excluded from Git. Build the current kernel for verification. For historical timings use the corresponding design commit and note that absolute times and resulting deadline events depend on host and load.
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r volume-requirements.txt
+New-Item -ItemType Directory -Force rerun
+rustc --edition 2021 --crate-type cdylib -O volume.rs -o rerun/field.dll
+.venv/Scripts/python.exe volume_report.py
+.venv/Scripts/python.exe volume_transition.py rerun/new-transition
+.venv/Scripts/python.exe volume_report.py --full
+.venv/Scripts/python.exe typeset.py
+```
+
+The short audit verifies archived digests and regenerates key tables including the transition test. `--full` additionally checks the V1 stored traces against a dense distance transform, replays V2 with the original delivery events and regenerates V4, V6 and V7. These are deterministic checks on a fixed software stack, not independent timing trials. `--figures` regenerates the figure and descriptive tables in place. Use a new output directory per new run. The timing experiments below are separate from the archive check.
+
+```powershell
+.venv/Scripts/python.exe volume_run.py rerun/new-v1
+.venv/Scripts/python.exe volume_verify.py rerun/new-v1 rerun/check-v1
+.venv/Scripts/python.exe volume_dynamics.py rerun/new-v2
+.venv/Scripts/python.exe volume_dynamics_verify.py rerun/new-v2 rerun/check-v2
+.venv/Scripts/python.exe volume_roi.py rerun/new-v5
+```
+
+V3 requires the separately supplied TUM RGB-D desk, plant and cabinet recordings. Use `tum.py` after creating `data/`, then `volume_depth.py rerun/new-v3`. See `expanded/desk.sha256` and `expanded/transfer.sha256`. Only frame hashes and derived measurements are distributed. This is camera-relative endpoint projection with nominal intrinsics, not calibrated navigation or robot intervention.
+
+- V1 `2b49112` and V2 `68361a7` measured wall time against synthetic cutoffs. Late computations still commit. `volume_results/passes.csv` gives V2 variation across five passes. The USB camera and onboard computing budgets of a real platform were never measured. Raw per-tick decision times are ns, summarized time differences are ms. The pilot runner uses 0 and 1; the earlier development exploration also used 2 and 3 and was not archived in full.
+- V3 `3f26301` tests depth transfer. V4 `863743b` fixes delivery or schedules six misses. V5 `fd8ad72` tests deferred validation, including insertion and deletion outside the current envelope. V6 `678f986` and V7 `403b964` impose a count threshold. The simulation does not abort work or charge actual latency in these arms. Each commit names a local design lock, not a public preregistration.
+- `transition/trace.csv.gz` records the trigger tag, builds, delivery and outcomes per cycle. The direct command arm uses the tag only as a schedule label. `transition/tests.csv` uses paired layouts. `interaction.csv` is a post hoc difference of two within-layout differences. The exposure changes when a run ends early. `same` in the bridge table counts identical trajectory digests, not just equal outcomes.
+- The 2D paper and earlier depth studies are preserved below. This is an unsubmitted research draft. No external laboratory, physical robot or production scheduler has validated this result.
+
+## Earlier study: When should a planner forget collision geometry?
+
+[English paper](planner-study.pdf) · [Typst source](planner-study.typ) · [Protocols](PLANNER.md) · [Measurements](planner_results/) · [Gap analysis](planner_analysis/) · [Reproduction](planner_verification.json) · [Review responses](REVIEW.md)
 
 在机器人激光记录上运行 A* 和 Dijkstra，比较何时构建、更新及丢弃碰撞几何。三个评估序列上，保留缓存少建 53%–72% 的碰撞掩码，但 A* 的耗时比几何平均为 1.256。外部 SENA 序列的按需验证少建 85.2%，计时只下降 2.8%，未达到 10% 的门槛。查询来自实际运行的规划器；地图与任务来自离线处理，未执行路径。跨帧复用的损失界和中断对照见论文第 4、5、8 页。本研究没有证明通用机器人加速或安全收益。
 
@@ -17,7 +57,7 @@ cargo build --release --locked --manifest-path planner/Cargo.toml
 cargo test --release --locked --manifest-path planner/Cargo.toml
 .venv/Scripts/python.exe -u planner_verify.py
 .venv/Scripts/python.exe -u planner_recheck.py
-.venv/Scripts/python.exe typeset.py
+.venv/Scripts/python.exe -c "import typst; typst.compile('planner-study.typ',output='planner-study.pdf')"
 ```
 
 The first verifier downloads three inputs if missing, checks their SHA-256 digests and reconstructs grids, solver calls and policies. Data and per-call traces remain under ignored `data/planner/`. It uses one new timing pass; it matches deterministic fields to every original repetition, checks unique pass keys and rebuilds archived timing summaries from raw passes. The second verifier requires the first one's generated maps and traces. It recomputes the matched reversal, skipped epochs, gap statistics and SVGs into a new directory. CSV byte and figure comparisons target the recorded Windows software stack; different text serialization, font stacks or numerical libraries may affect bytes. No claim that elapsed times are reproducible bit for bit. `release.py --verify-planner` checks the packaged study using a cached Cargo toolchain and local input links if present. The source archive excludes recordings and compiled artifacts.

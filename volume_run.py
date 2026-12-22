@@ -29,7 +29,7 @@ def run(out, pilot=False):
         "platform": platform.platform(),
         "revision": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
-        ).strip(),
+        ).strip() if Path(".git").exists() else "source archive",
     }
     (out / "host.json").write_text(json.dumps(info, indent=2) + "\n")
     for mode in METHODS:
