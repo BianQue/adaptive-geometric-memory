@@ -1,0 +1,11 @@
+case,mode,ticks,moves,plans,holds,backoffs,pre,hit,placed,timeout
+ordinary,current,1641,1583,1583,0,0,58,58,6,0
+ordinary,four,2156,2098,2098,0,0,58,58,5,1
+ordinary,sixteen,3870,3857,3857,0,0,13,13,51,0
+ordinary,all,3992,3987,3987,0,0,5,5,59,0
+ordinary,adaptive,3992,3987,3987,0,0,5,5,59,0
+reopen,current,1646,1586,1586,0,0,60,60,4,0
+reopen,four,2358,2298,2298,0,0,60,60,3,1
+reopen,sixteen,5246,5234,5234,0,0,12,12,48,4
+reopen,all,6243,3248,6241,2993,0,2,2,0,62
+reopen,adaptive,5523,5512,6652,0,1140,11,11,49,4

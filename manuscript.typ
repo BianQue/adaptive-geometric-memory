@@ -22,7 +22,7 @@
 #text(23pt,fill:navy,weight:"bold")[How geometric memory loses and recovers control updates]
 #v(2mm)
 
-*Abstract.* A remote observation edit can preserve every requested distance but change motion by delaying control. We scheduled six omissions directly or edited observations at the same times in a three-dimensional feedback simulation. Across 192 layouts, clustered and spaced omissions caused 33 and 16 contacts; the ordering reversed for edits when late computations retained their writes (13 and 31). On 128 new layouts, rolling back late writes reversed the ordering again. We derive a condition for permanent loss of delivery and a finite recovery bound for partial updates. With four plane refreshes per cycle, retaining forward progress reduced contacts under clustered edits but increased them under spaced edits. In a camera replay, every older-version hit at low resolution returned an empty plane. Sharing a constant empty field removed the apparent advantage of retaining two versions at that resolution in a new simulation. A separate gantry simulation found no placement gain at any tested budget. Our primary timing transfer test failed, and a local repair baseline was faster than query filtering on two recorded depth collections. These results isolate a dependency on update semantics under a constructed workload. They do not establish robot safety or hardware speedups for the bounded policies.
+*Abstract.* A remote observation edit can preserve every requested distance but change motion by delaying control. We scheduled six omissions directly or edited observations at the same times in a three-dimensional feedback simulation. Across 192 layouts, clustered and spaced omissions caused 33 and 16 contacts; the ordering reversed for edits when late computations retained their writes (13 and 31). On 128 new layouts, rolling back late writes reversed the ordering again. We derive a condition for permanent loss of delivery and a finite recovery bound for partial updates. With four plane refreshes per cycle, retaining forward progress reduced contacts under clustered edits but increased them under spaced edits. In a camera replay, every older-version hit at low resolution returned an empty plane. Sharing a constant empty field removed the apparent advantage of retaining two versions at that resolution in a new simulation. A gantry showed no consistent benefit of field caching. Retaining local occupancy improved placement from 9 to 114 of 128, but persistent obstacles blocked a reopened passage. Adaptive expiration did not reliably beat a fixed 16-frame history. Our primary timing transfer test failed, and a local repair baseline was faster than query filtering on two recorded depth collections. These results isolate a dependency on update semantics under a constructed workload. They do not establish robot safety or hardware speedups for the bounded policies.
 
 #image("volume_results/delivery.svg",width:100%)
 #caption[*Figure 1 | The intervention site changes the ordering.* Each point represents the same 192 simulated layouts. Left, commands withheld across runs. Right, runs ending in contact. Direct omission suppresses commands on scheduled ticks. The other two arms perturb the observation instead. They deliver a command unless more than four planes need refreshing after initialization. Lines connect paired conditions, not a continuous time axis.]
@@ -281,7 +281,8 @@ With the shortcut, the primary higher-resolution difference was −4.69 points (
 #pagebreak()
 = Evidence across the successive tests
 
-#align(center)[#tab(columns:(auto,2fr,3fr),align:(left,left,left),
+#align(center)[#set text(size:9.5pt)
+#tab(columns:(auto,2fr,3fr),align:(left,left,left),
 [Study],[Prediction or diagnostic],[Outcome and qualification],
 [V1],[Faster and better control],[Time passed; joint control failed. Both baselines stayed at the start.],
 [V2],[Completion without more contacts],[Failed under brake. Exploratory host timing.],
@@ -299,7 +300,9 @@ With the shortcut, the primary higher-resolution difference was −4.69 points (
 [V14],[Two versions in camera feedback],[Failed at the primary 33 × 33 resolution.],
 [V15],[Two versions after sharing empties],[Failed. Upper endpoint was zero.],
 [V16],[Transfer to a gantry],[Failed. One placement per policy at the primary cap.],
-[V17],[Known travel limits],[Passed as a privileged feasibility control.])]
+[V17],[Known travel limits],[Passed as a privileged feasibility control.],
+[V18],[Persistent local occupancy],[Passed. A fixed overhead detour did better.],
+[V19],[Reopening reverses retention gain],[Percentile gate passed; four discordances. Adaptive superiority failed.])]
 #caption[*Table 13 | Decision record.* A pass refers only to the named local protocol. Later hypotheses used earlier findings. Neither successes nor failures are independent votes for a general algorithm.]
 
 Exact geometry, timely delivery and task completion require separate tests. The service proof addresses delivery under bounded changes; it does not imply task completion.
@@ -341,6 +344,28 @@ The workspace admits a fixed overhead detour. Heights start at zero. Shelves nev
 This example shows why a strong result can be uninformative about adaptive memory. The privileged planner has a guaranteed path in this generator. A lower ceiling or overlapping swept volumes could close it. The result gives no estimate of what a robot could infer about unknown mechanical travel from local observations.
 
 #pagebreak()
+= When forgetting opens a route
+
+V18 changes the map given to the planner. In V13 a stored transform could serve only an exact match. Here each cell retains its last occupied timestamp. A union over $k$ frames treats it as blocked if it was occupied less than $k$ ticks ago, even if a later view shows free space. Each policy gets a radius-eight cube, but movement changes subsequent observations. All histories use direct footprint expansion and the same A\* rule, with no timing cap. The overhead route uses prior knowledge of the generator.
+
+#align(center)[#tab(columns:(auto,auto,auto,auto,auto),align:(left,right,right,right,right),
+[History],[V18 placed],[V18 contact],[V19 ordinary],[V19 reopening],
+[Current],[9],[119],[6],[4],
+[4 frames],[11],[113],[5],[3],
+[16 frames],[101],[27],[51],[48],
+[All frames],[114],[14],[59],[0],
+[Overhead prior],[128],[0],[—],[—],
+[Backoff],[—],[—],[59],[49])]
+#caption[*Table 16 | Placements with and without a temporary obstruction.* V18 uses 128 layouts. Four trials with four frames timed out. All contacts preceded the action. Each V19 column counts placements on the same 64 new layouts. Dashes mean untested.]
+
+Persistent minus current placement in V18 was +82.03 percentage points (95% paired interval 75.00 to 88.28; discordant layouts 106:1, two-sided exact $p=1.33 times 10^(-30)$). The overhead detour succeeded everywhere. This does not establish that a long memory is necessary.
+
+== A deliberately temporary obstruction
+In V19 the second condition adds a solid section at column 9 for the first 9 to 21 ticks. Controllers have no release signal. Persistent minus current placement changed from +82.81 points (73.44 to 92.19) to −6.25 (−12.50 to −1.56). The paired difference between conditions was 89.06 points (79.69 to 96.88). Both percentile signs passed. *Only four pairs differed after reopening* (0:4, exact $p=0.125$). The negative sign alone is weak evidence. Persistent memory produced 62 timeouts, two contacts and 2,993 stationary decisions.
+
+Backoff tries 100, 16, 4 and 1 frames until a route exists. Every one of the 1,140 retries after reopening stopped at 16 frames; none was needed on ordinary shelves. Reopening took 6,652 planner calls for 5,512 moves, with 11 contacts and four timeouts. With equal weight on both conditions within each layout, backoff minus fixed 16 was +7.03 points (−1.56 to 15.63; 15 positive and nine negative layouts). The criterion for improvement over every fixed window failed. A constructed obstruction demonstrates a failure mode, without estimating its frequency.
+
+#pagebreak()
 = Methods and inference
 
 == Planner and plant
@@ -352,7 +377,7 @@ V1 starts at (6,24,18), allows 88 ticks and checks a swept segment against occup
 V11–V13 used the same circular phase design as V7 and repeated the preceding force on misses. For each trajectory we passed the miss mask to a clean, unrestricted simulation. We checked states, commands and outcomes, and checked clean query values with a dense transform. In V12 and V13 we checked delivered proposals and verified that missed ticks generated no proposal in the budgeted controller. We reconstructed updates from the underlying plane bytes using a separate routine. In V13 we also replayed the one-version policies with the V12 implementation. These checks share a simulator and do not independently validate contact dynamics.
 
 == Statistical units and locks
-We resample matched layouts with replacement 10,000 times for percentile intervals. Two-sided paired sign tests omit ties. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Later tests were locked sequentially after earlier outcomes. Intervals are per contrast, without correction for the research sequence. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395), V7 (8800–8991), V8 (10000–10063), V11 (12000–12127), V12 (14000–14127), V13 (16000–16127), V14 (18000–18063) and V15 (20000–20063); the moving-gate generator is shared across those dynamics studies. V16 (22000–22063) and V17 (24000–24063) use the separate gantry generator. These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
+We resample matched layouts with replacement 10,000 times for percentile intervals. Two-sided paired sign tests omit ties. The four V1 primary time and completion contrasts each gave Holm-adjusted $p=1.86 times 10^(-9)$; this does not establish the additional contact criterion. V7’s sole primary risk contrast was spaced minus clustered full-plane validation. Later tests were locked sequentially after earlier outcomes. Intervals are per contrast, without correction for the research sequence. Seeds were disjoint across V1 (1000–1031), V2 (2200–2223), V4 (4200–4295), V5 (6100–6115), V6 (7300–7395), V7 (8800–8991), V8 (10000–10063), V11 (12000–12127), V12 (14000–14127), V13 (16000–16127), V14 (18000–18063) and V15 (20000–20063); the moving-gate generator is shared across those dynamics studies. V16–V19 (22000–22063, 24000–24063, 26000–26127 and 28000–28063) use the separate gantry generator. V19 resamples layouts with both conditions intact. These locks are local commits, not third-party preregistrations. V1 and V2 analysis scripts were committed after measurement. Development timings that informed the 70 µs threshold were not completely archived.
 
 #pagebreak()
 = Scope and reproducibility

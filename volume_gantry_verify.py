@@ -47,7 +47,7 @@ def reverse(block, p, w, target):
         last = wave
         wave = ring(wave) & allowed & ~seen
         seen |= wave
-    if not wave or start == wave:
+    if not wave or p == target:
         assert w == p
     else:
         assert step & last and step & ring(start)

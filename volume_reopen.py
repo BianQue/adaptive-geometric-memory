@@ -5,9 +5,11 @@ import gzip
 import itertools
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import binomtest
 
 from planner_run import save
 from volume_gantry import SHAPE, START, Shelf, expand, observe, planner
@@ -104,6 +106,7 @@ def run(out):
 
 def summary(src, out):
     rows = []
+    selected = Counter()
     boundary = bits((Z == 0) | (Z == 11) | (Y == 0) | (Y == 19) | (X == 0) | (X == 27))
     door = bits(X == 9)
     with gzip.open(src / "trace.csv.gz", "rt") as f:
@@ -180,6 +183,7 @@ def summary(src, out):
                                 ok = reverse(blocked, p, w, dest)
                                 assert ok or calls == len(LENGTHS[m])
                                 break
+                        selected[c, m, k, calls] += 1
                         plans += calls
                         holds += int(w == p)
                         moves += int(w != p)
@@ -216,7 +220,15 @@ def summary(src, out):
                         "timeout": 1 - hit - placed,
                     }
                 )
+        assert next(it, None) is None
     save(out / "episodes.csv", rows)
+    save(
+        out / "windows.csv",
+        [
+            {"case": c, "mode": m, "window": k, "calls": j, "decisions": n}
+            for (c, m, k, j), n in sorted(selected.items())
+        ],
+    )
     totals = []
     data = {}
     for c, m in itertools.product(CASES, LENGTHS):
@@ -255,6 +267,19 @@ def summary(src, out):
             sum(data[c, "adaptive"] - data[c, m] for c in CASES) / 2,
         )
     save(out / "tests.csv", tests)
+    save(
+        out / "sensitivity.csv",
+        [
+            {
+                "contrast": r["contrast"],
+                "discordant": r["positive"] + r["negative"],
+                "sign_p": binomtest(r["positive"], r["positive"] + r["negative"]).pvalue
+                if r["positive"] + r["negative"]
+                else 1.0,
+            }
+            for r in tests
+        ],
+    )
     print(
         (out / "summary.csv").read_text(), (out / "tests.csv").read_text(), flush=True
     )

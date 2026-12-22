@@ -1,0 +1,10 @@
+contrast,discordant,sign_p
+ordinary:all-current,53,2.220446049250313e-16
+reopen:all-current,4,0.125
+interaction:ordinary-reopen,56,2.7755575615628914e-17
+ordinary:adaptive-all,0,1.0
+reopen:adaptive-all,49,3.552713678800501e-15
+paired:adaptive-current,59,3.469446951953614e-18
+paired:adaptive-four,62,2.7321894746634712e-17
+paired:adaptive-sixteen,24,0.30745625495910645
+paired:adaptive-all,49,3.552713678800501e-15

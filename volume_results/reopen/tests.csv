@@ -1,0 +1,10 @@
+contrast,mean,lo,hi,positive,negative
+ordinary:all-current,0.828125,0.734375,0.921875,53,0
+reopen:all-current,-0.0625,-0.125,-0.015625,0,4
+interaction:ordinary-reopen,0.890625,0.796875,0.96875,56,0
+ordinary:adaptive-all,0.0,0.0,0.0,0,0
+reopen:adaptive-all,0.765625,0.65625,0.859375,49,0
+paired:adaptive-current,0.765625,0.6875,0.84375,59,0
+paired:adaptive-four,0.78125,0.6875,0.859375,61,1
+paired:adaptive-sixteen,0.0703125,-0.015625,0.15625,15,9
+paired:adaptive-all,0.3828125,0.328125,0.4296875,49,0

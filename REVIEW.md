@@ -106,3 +106,7 @@ After seeing V14, we classified the older matches: all 1,890 on the low-resoluti
 ## V16 and V17: changing the task
 
 A second simulator now supplies a different task and planner. The primary placement test failed on fresh layouts; reverse graph search validated every delivered step and checked the world before and after each action. All 54 unrestricted contacts occurred before an action. The V17 motion-envelope control removes the success floor by exploiting known travel limits and a guaranteed overhead route. This is not a learned representation, and the comparison cannot establish a memory advantage. These are author-side simulations. The external review still ends at V14. No hardware timing transfer or contact effect on a physical robot has been established. The recommendation to hold submission stands.
+
+## V18–19: verifier correction and sensitivity
+
+The initial V19 audit stopped at layout 28010, reopening, persistent, tick 35. Reverse search confused a singleton final frontier containing the start with a zero-length path. Check start equal to target directly and require end of file. No policy or simulator changed. The compressed trace at correction had SHA256 `7ae7ad3123264656c101cc4a9be716454536940f9e69f1ead2fbeeb202808e77`. V16–18 checks were unchanged. V19 retains the original contrasts, with separate post hoc sign and selected-window tables. The reopening reversal rests on four discordant pairs (p=.125). The adaptive comparison to 16 failed. These are author checks.

@@ -1,0 +1,12 @@
+case,mode,window,calls,decisions
+ordinary,adaptive,100,1,3987
+ordinary,all,100,1,3987
+ordinary,current,1,1,1583
+ordinary,four,4,1,2098
+ordinary,sixteen,16,1,3857
+reopen,adaptive,16,2,1140
+reopen,adaptive,100,1,4372
+reopen,all,100,1,6241
+reopen,current,1,1,1586
+reopen,four,4,1,2298
+reopen,sixteen,16,1,5234
