@@ -58,7 +58,7 @@ def episode(values, prior, optimizer):
     a = np.zeros(2)
     trace = []
     theta = []
-    for t in range(192):
+    for t in range(len(values)):
         if t == 64:
             frozen = copy.deepcopy(model)
             snapshot = weights(frozen)
@@ -87,7 +87,7 @@ def episode(values, prior, optimizer):
     assert (
         np.array_equal(snapshot, weights(frozen))
         and np.array_equal(snapshot, theta[63])
-        and opt.state["step"] == 181
+        and opt.state["step"] == len(values) - 11
     )
     return np.array(trace), np.array(theta)
 
