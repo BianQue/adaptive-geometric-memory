@@ -18,10 +18,13 @@ EXTERNAL = ["desk_1", "kitchen_small_1"]
 DYNAMIC = "balloon balloon_tracking crowd kidnapping_box moving_nonobstructing_box moving_obstructing_box person_tracking placing_nonobstructing_box placing_obstructing_box removing_nonobstructing_box removing_obstructing_box synchronous".split()
 
 
+REPEAT = "balloon2 balloon_tracking2 crowd2 crowd3 kidnapping_box2 moving_nonobstructing_box2 moving_obstructing_box2 person_tracking2 placing_nonobstructing_box2 placing_nonobstructing_box3 removing_nonobstructing_box2 synchronous2".split()
+
+
 def source(scene):
     if scene in WASHINGTON:
         return UW + scene + ".tar"
-    if scene in DYNAMIC:
+    if scene in DYNAMIC + REPEAT:
         return BONN + scene + ".zip"
     raise ValueError(scene)
 

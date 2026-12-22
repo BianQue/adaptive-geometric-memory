@@ -130,10 +130,15 @@ def uniform(lo, hi, bins):
     return np.r_[0, 1, np.linspace(lo, hi, bins - 2), LIMIT].astype(np.uint16)
 
 
-def pack(z, edges):
+def pack(z, edges, bits=6):
     v = cells(z, 8, 8)
-    width = (len(edges) - 2).bit_length() + 6
-    fields = ((np.searchsorted(edges, v.min(-1), side="right") - 1) << 6) | v.argmin(-1)
+    width = (len(edges) - 2).bit_length() + bits
+    if width > 16 or bits not in (4, 6):
+        raise ValueError("unsupported layout")
+    pos = v.argmin(-1)
+    if bits == 4:
+        pos = pos // 16 * 4 + (pos % 8) // 2
+    fields = ((np.searchsorted(edges, v.min(-1), side="right") - 1) << bits) | pos
     words = (
         fields.astype(np.uint64) << np.arange(0, 4 * width, width, dtype=np.uint64)
     ).sum(-1)
@@ -145,7 +150,7 @@ def pack(z, edges):
     )
 
 
-def query(code, edges, questions, reader, risk=False):
+def query(code, edges, questions, reader, risk=False, bits=6):
     y, x, r, t = np.array([(q.y, q.x, q.radius, q.reach) for q in questions]).T
     n = (max(r) + 15) // 16
     dy, dx = np.mgrid[-n : n + 1, -n : n + 1].reshape(2, -1)
@@ -157,16 +162,26 @@ def query(code, edges, questions, reader, risk=False):
     gy, gx = np.mgrid[:16:8, :16:8].reshape(2, -1)
     raw = code[iy, ix].astype(np.uint64)
     word = (raw << np.arange(0, 8 * raw.shape[-1], 8, dtype=np.uint64)).sum(-1)
-    width = (len(edges) - 2).bit_length() + 6
+    width = (len(edges) - 2).bit_length() + bits
     vals = (
         (word[:, None] >> np.arange(0, 4 * width, width, dtype=np.uint64))
         & ((1 << width) - 1)
     ).astype(int)
-    start = edges[vals >> 6]
-    end = edges[(vals >> 6) + 1]
-    inside = (a + gy + (vals % 64) // 8) ** 2 + (b + gx + vals % 8) ** 2 <= r[
-        j, None
-    ] ** 2
+    start = edges[vals >> bits]
+    end = edges[(vals >> bits) + 1]
+    side = 1 << (bits // 2)
+    pos = vals % (1 << bits)
+    scale = 8 // side
+    inside = (
+        distance(
+            a + gy + (pos // side) * scale,
+            b + gx + (pos % side) * scale,
+            scale,
+            scale,
+            True,
+        )
+        <= r[j, None] ** 2
+    )
     blocked = np.zeros(len(y), dtype=bool)
     blocked[j[(inside & (end <= t[j, None] + 1)).any(-1)]] = True
     overlap = distance(a + gy, b + gx, 8, 8) <= r[j, None] ** 2
