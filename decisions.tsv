@@ -23,3 +23,4 @@ ts	phase	decision	why	evidence	result
 2026-12-22T13:51:32+08:00	verify	Regenerate in a separately extracted working directory	Keep outputs separate from expected values	reproduce.py	Initial 66-file release matched
 2026-12-22T13:57:14+08:00	recheck	Match physical margins with assignments frozen	Independent methods recheck flagged an unequal clearance margin	expanded/margin.csv	Utility gain over uniform 0.0293 rather than 0.0342
 2026-12-22T13:59:41+08:00	exit	Stop at missing paired robot and acquisition measurements	Recorded frames cannot test a changed sensor policy	PHYSICAL_PROTOCOL.md	67 verified tables and figures; journal readiness NOT VERIFIED
+2026-12-22T14:32:56+08:00	start	Reopen the 13:59 stop after the prior 12:51 to 13:59 run	Separate archival evidence from intervention	ROBOT_PROTOCOL.md	Frozen endpoints and partitions before outcome access
