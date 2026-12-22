@@ -204,6 +204,7 @@ def followup_audit(out):
     import volume_gantry
     import volume_gantry_verify
     import volume_history
+    import volume_intervention
     import volume_partial
     import volume_reopen
     import volume_repair
@@ -229,6 +230,7 @@ def followup_audit(out):
         ("evidence", volume_evidence),
         ("delayed", volume_delayed),
         ("shift", volume_shift),
+        ("intervention", volume_intervention),
     ]:
         dest = out / name
         dest.mkdir()
@@ -252,11 +254,12 @@ def followup_audit(out):
             "evidence",
             "delayed",
             "shift",
+            "intervention",
             "empty",
             "latency",
         }:
             assert p.read_bytes() == (ROOT / p.relative_to(out)).read_bytes(), p
-    print("Verified V8–V22 archived tables, refresh masks and version accounting")
+    print("Verified V8–V23 archived tables, refresh masks and version accounting")
 
 
 def compare_evidence(original, actual):
@@ -291,6 +294,7 @@ def replay_new(out):
     import volume_gantry
     import volume_gantry_verify
     import volume_history
+    import volume_intervention
     import volume_partial
     import volume_reopen
     import volume_shift
@@ -310,6 +314,7 @@ def replay_new(out):
         "evidence",
         "delayed",
         "shift",
+        "intervention",
     ):
         dest = out / ("rerun-" + name)
         if name == "commit":
@@ -335,6 +340,8 @@ def replay_new(out):
             volume_delayed.run(dest)
         elif name == "shift":
             volume_shift.run(dest)
+        elif name == "intervention":
+            volume_intervention.run(dest)
         else:
             volume_partial.run(dest, versions=name == "versions")
         for p in dest.iterdir():
@@ -345,7 +352,7 @@ def replay_new(out):
                 ), p
             else:
                 assert p.read_bytes() == archived.read_bytes(), p
-    print("Checked V8 delivery replay and regenerated V11–22 deterministic records")
+    print("Checked V8 delivery replay and regenerated V11–23 deterministic records")
 
 
 def replay(out):

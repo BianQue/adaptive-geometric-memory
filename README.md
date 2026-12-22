@@ -16,6 +16,8 @@ V18–19 change the planning mask. Retaining occupied cells improved placements 
 
 V20–22: rescue and fixed 16 tied at 78/192. With delayed cuts, backoff and fixed 16 tied at 21/128, with 83 vs 39 contacts. A periodic forecast supplied with the mechanical family achieved 102/128. On new layouts the same predictor fell from 38/48 to 8/48 after speed changes. These are simulated closed-loop outcomes; the transfer test failed. [V20](volume_results/evidence/tests.csv) · [V21](volume_results/delayed/tests.csv) · [V22](volume_results/shift/tests.csv).
 
+V23 changed information within fixed physical schedules. Correct notice at tick 19 raised placements from 8 to 26 of 48, while an incorrect notice in the constant-rate control reduced them from 33 to 18. The externally supplied rates are privileged. [Paired tests](volume_results/intervention/tests.csv) · [Outcomes](volume_results/intervention/summary.csv).
+
 ![Matched command and observation interventions](volume_results/delivery.svg)
 
 ### Reproduce the 3D experiments
@@ -33,7 +35,7 @@ rustc --edition 2021 --crate-type cdylib -O volume.rs -o rerun/field.dll
 .venv/Scripts/python.exe typeset.py
 ```
 
-The short audit verifies archived digests and regenerates key tables including the transition test. `--full` additionally checks the V1 stored traces against a dense distance transform, replays V2 with the original delivery events and regenerates V4, V6, V7, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21 and V22 and replays V8 delivery masks. These are deterministic checks on a fixed software stack, not independent timing trials. `--figures` regenerates the figure and descriptive tables in place. Use a new output directory per new run. The timing experiments below are separate from the archive check.
+The short audit verifies archived digests and regenerates key tables including the transition test. `--full` additionally checks the V1 stored traces against a dense distance transform, replays V2 with the original delivery events and regenerates V4, V6, V7, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22 and V23 and replays V8 delivery masks. These are deterministic checks on a fixed software stack, not independent timing trials. `--figures` regenerates the figure and descriptive tables in place. Use a new output directory per new run. The timing experiments below are separate from the archive check.
 
 ```powershell
 .venv/Scripts/python.exe volume_run.py rerun/new-v1
@@ -60,7 +62,7 @@ The short audit verifies archived digests and regenerates key tables including t
 .venv/Scripts/python.exe volume_sweep.py rerun/new-sweep
 ```
 
-The follow-up audit checks stored V8–V22 tables and reconstructs plane states, write masks and version occupancy. Adding `--full` replays V8 and regenerates V11–V22 in isolation. These commands need the current Rust library. For raw V9–V10 timing runs first obtain the 32 collections via `workload_data.py` as described below. Run `volume_repair.py rerun/new-repair` and `volume_fan.py rerun/new-fan`. Fan checks the supplied depth manifest and invariant full counts against the archived V9 data. The 512 pairs revisit archive inputs; neither timing experiment uses actual robot actions. V9 times geometry plus choice; V10 times geometry alone. The camera projection covers only a subset of the window. The fixed full fan cannot skip any projected changes.
+The follow-up audit checks stored V8–V23 tables and reconstructs plane states, write masks and version occupancy. Adding `--full` replays V8 and regenerates V11–V23 in isolation. These commands need the current Rust library. For raw V9–V10 timing runs first obtain the 32 collections via `workload_data.py` as described below. Run `volume_repair.py rerun/new-repair` and `volume_fan.py rerun/new-fan`. Fan checks the supplied depth manifest and invariant full counts against the archived V9 data. The 512 pairs revisit archive inputs; neither timing experiment uses actual robot actions. V9 times geometry plus choice; V10 times geometry alone. The camera projection covers only a subset of the window. The fixed full fan cannot skip any projected changes.
 
 | Protocol lock | Input and output |
 | --- | --- |
@@ -78,6 +80,7 @@ The follow-up audit checks stored V8–V22 tables and reconstructs plane states,
 | V20 `e847de4` | `evidence/` height, reopening and negative evidence |
 | V21 `304627d` | `delayed/` delayed sections, review shortcut and matched forecasts |
 | V22 `cf56ba1` | `shift/` forecast under phase speed and random clock changes |
+| V23 `0006bce` | `intervention/` within-world forecasts with correct or false notifications |
 
 For V20–22 and `--full` also build the search library. From a fresh checkout use new output paths (on Unix replace `.dll` with `.so`). Run with assertions enabled.
 
@@ -86,6 +89,7 @@ rustc --edition 2021 --crate-type cdylib -O occupancy.rs -o rerun/occupancy.dll
 python volume_evidence.py rerun/evidence
 python volume_delayed.py rerun/delayed
 python volume_shift.py rerun/shift
+python volume_intervention.py rerun/intervention
 python volume_plot.py
 ```
 

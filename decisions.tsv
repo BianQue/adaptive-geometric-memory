@@ -76,3 +76,4 @@ ts	phase	decision	why	evidence	result
 2026-12-22T20:04:02.164546+08:00	V21 to V22	Backoff ties fixed 16 at 21/128, forecast places 102 with matched periodic prior	Lock speed and random clock interventions	VOLUME.md	Keep fitting and planning unchanged
 2026-12-22T20:06:12.671683+08:00	V22	Speed change: 8 placements, 39 contacts vs 10 and 35 for snapshot. 46 feasible	Reject primary transfer; retain every layout	volume_results/shift/tests.csv	Report objective shift and prior mismatch as confounded
 2026-12-22T20:08:47.982085+08:00	V23	V22 physical difficulty and model error change together	Lock matched and false notifications within identical physical worlds	VOLUME.md	Separate prior timing and post-transition information
+2026-12-22T20:10:21.375780+08:00	V23	Correct notice 26 vs 8 placements; false notice 18 vs 33	Limit claim to supplied clock information	volume_results/intervention/tests.csv	Report competing timeouts and matched-prefix checks

@@ -1,0 +1,7 @@
+case,mode,feasible,ticks,pre,hit,placed,timeout
+matched,ordinary,48,3662,5,5,33,10
+matched,announced,48,3178,23,23,17,8
+matched,notice,48,3185,21,21,18,9
+speed,ordinary,47,2019,37,37,8,3
+speed,announced,47,3901,4,4,28,16
+speed,notice,47,3821,5,5,26,17

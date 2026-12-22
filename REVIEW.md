@@ -118,3 +118,7 @@ The reviewer reproduced the V15–19 primary counts and recommended against the 
 ## Independent automated review of V20–22
 
 The reviewer recomputed all 45 contrasts (4,288 episodes), verified 464 oracle endpoints and checked 469 sampled predicted decisions with independently constructed masks. No future-state leakage or planning error was reported. The snapshot arm both lacks a velocity history and loses unseen tracks. V21 supports cumulative fitting under the specified mechanical prior. The V22 speed shift changes passage difficulty and fit together. Counterfactual claims require a controlled comparison within each physical schedule. The V20 and V22 primary gates and V21 reactive gate failed.
+
+## V23 response
+
+The clock experiment crossed actual and assumed changes. All ordinary and notice histories agreed through tick 18. The changed-world primary passed with supplied rates, and false notification reversed the sign. Contacts and timeouts must be shown together. Author checks use independent first-action propagation and score extraction; they share a predicted occupancy function and physical generator. The preceding independent review covered V20–22. Automated change detection and real-world benefit are unestablished.
