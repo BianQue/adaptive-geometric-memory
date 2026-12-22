@@ -5,8 +5,20 @@ const N: usize = W * W;
 const KEYS: usize = N / 32;
 const R: usize = 4;
 const HALF: [usize; 9] = [0, 2, 3, 3, 4, 3, 3, 2, 0];
-const MODES: [&str; 9] = [
-    "scan", "bits", "memo", "eager", "reset", "keep", "tiny", "counts", "gate",
+const MODES: [&str; 13] = [
+    "scan",
+    "bits",
+    "memo",
+    "eager",
+    "reset",
+    "keep",
+    "tiny",
+    "counts",
+    "gate",
+    "signed",
+    "invalidate",
+    "blank",
+    "word",
 ];
 #[derive(Default)]
 struct Stat {
@@ -106,6 +118,7 @@ struct Memory {
     seen: Vec<u8>,
     epoch: u8,
     stat: Stat,
+    known: Vec<u32>,
 }
 impl Memory {
     fn new(mode: usize) -> Self {
@@ -117,11 +130,12 @@ impl Memory {
             z: vec![0; N],
             bits: vec![0; KEYS + 2],
             memo: vec![0; if matches!(mode, 2 | 7) { N } else { 0 }],
-            cache: vec![0; if mask { cap } else { 0 }],
+            cache: vec![0; if mask || mode >= 9 { cap } else { 0 }],
             tag: vec![u16::MAX; if mask { cap } else { 0 }],
             seen: vec![0; if mask { cap } else { 0 }],
             epoch: 0,
             stat: Stat::default(),
+            known: vec![0; if mode >= 9 { KEYS } else { 0 }],
         }
     }
     fn row(&self, k: usize) -> u64 {
@@ -168,6 +182,9 @@ impl Memory {
         if self.mode == 2 {
             self.memo.fill(0)
         }
+        if self.mode == 11 {
+            self.known.fill(0);
+        }
         let flush = self.mode == 4 || (self.mode == 8 && delta.len() > 32);
         if flush {
             self.tag.fill(u16::MAX)
@@ -195,6 +212,29 @@ impl Memory {
                 })
             }
         }
+        if self.mode == 12 {
+            for &p in delta {
+                affected(p, |k| self.known[k] = 0);
+            }
+        }
+        if self.mode == 9 || self.mode == 10 {
+            for &p in delta {
+                if self.mode == 10 || self.z[p] == 0 {
+                    influence(p, |j| self.known[key(j)] &= !(1u32 << (j % 32)));
+                }
+            }
+            if self.mode == 9 {
+                for &p in delta {
+                    if self.z[p] != 0 {
+                        influence(p, |j| {
+                            let bit = 1u32 << (j % 32);
+                            self.known[key(j)] |= bit;
+                            self.cache[key(j)] |= bit;
+                        });
+                    }
+                }
+            }
+        }
         if self.mode == 3 {
             for k in 32..KEYS - 32 {
                 self.cache[k] = self.word(k);
@@ -220,6 +260,16 @@ impl Memory {
             }
             3 => self.cache[k] & bit != 0,
             7 => self.memo[p] > 0,
+            9..=12 => {
+                if self.known[k] & bit == 0 {
+                    self.stat.build += 1;
+                    self.cache[k] = self.word(k);
+                    self.known[k] = u32::MAX;
+                } else {
+                    self.stat.hits += 1;
+                }
+                self.cache[k] & bit != 0
+            }
             _ => {
                 let s = slot(k, self.cap);
                 if self.tag[s] != k as u16 {
@@ -279,6 +329,12 @@ fn main() {
     let args: Vec<_> = env::args().collect();
     let site = &args[1];
     let num: usize = args[2].parse().unwrap();
+    let follow = args.len() > 3;
+    let methods: &[usize] = if follow {
+        &[0, 9, 10, 11, 12, 7, 1]
+    } else {
+        &[0, 1, 2, 3, 4, 5, 6, 7, 8]
+    };
     let data = load(&format!("data/planner/{site}.bin"));
     println!("site,first,planner,mode,rep,ns,q,build,hits,cross,evict,invalid,updates,inserts,solved,cost,stale,false_clear");
     for (first, frames) in data {
@@ -330,7 +386,7 @@ fn main() {
                     .collect::<Vec<_>>(),
             )
             .unwrap();
-            for mode in 0..MODES.len() {
+            for &mode in methods {
                 let mut m = Memory::new(mode);
                 for (i, f) in frames.iter().enumerate() {
                     m.update(&f.delta);
@@ -343,9 +399,33 @@ fn main() {
                     assert_eq!(path, truth[i]);
                 }
             }
+            if follow {
+                let mut profile = String::new();
+                for &mode in methods {
+                    let mut m = Memory::new(mode);
+                    for (i, f) in frames.iter().enumerate() {
+                        let begin = Instant::now();
+                        m.update(&f.delta);
+                        let update = begin.elapsed().as_nanos();
+                        let begin = Instant::now();
+                        let path = solve(&mut m, f, ast, |_, _| {});
+                        let search = begin.elapsed().as_nanos();
+                        assert_eq!(path, truth[i]);
+                        profile.push_str(&format!(
+                            "{site},{first},{planner},{i},{},{update},{search},{},{}\n",
+                            MODES[mode], m.stat.build, m.stat.q
+                        ));
+                    }
+                }
+                fs::write(
+                    format!("data/planner/{site}_{first}_{planner}.profile"),
+                    profile,
+                )
+                .unwrap();
+            }
             for rep in 0..=num {
-                for round in 0..MODES.len() {
-                    let mode = (round + rep + first) % MODES.len();
+                for round in 0..methods.len() {
+                    let mode = methods[(round + rep + first) % methods.len()];
                     let begin = Instant::now();
                     let mut m = Memory::new(mode);
                     let mut totals = [0usize; 10];
@@ -385,6 +465,36 @@ fn main() {
                         MODES[mode],
                         totals.map(|x| x.to_string()).join(",")
                     );
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn insertions_deletions_and_evictions() {
+        for mode in 0..MODES.len() {
+            let mut m = Memory::new(mode);
+            let mut occupied = vec![false; N];
+            for edits in [
+                vec![],
+                vec![0, 31, 32, 255, 256, 1024, N - 1, 3104, 3105, 32768],
+                vec![0, 32, 255, 256, 3104, 3103, 32768, 32769],
+                vec![31, 1024, N - 1, 3105, 3103, 32769],
+            ] {
+                for &j in &edits {
+                    occupied[j] = !occupied[j];
+                }
+                m.update(&edits);
+                let active: Vec<usize> = (0..N).filter(|&j| occupied[j]).collect();
+                for i in (0..N).filter(|&j| valid(j)) {
+                    let hit = active.iter().any(|&j| {
+                        (j % W).abs_diff(i % W).pow(2) + (j / W).abs_diff(i / W).pow(2) <= 16
+                    });
+                    assert_eq!(m.ask(i), hit, "mode {mode} at {i}");
                 }
             }
         }

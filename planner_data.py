@@ -60,10 +60,10 @@ def read(site):
     )
 
 
-def frames(data, first):
+def frames(data, first, variant="main"):
     base, poses, ranges, angles = data
     origin = base[first + 7]
-    grid = np.zeros(W * W, np.uint8)
+    grid = np.full(W * W, int(variant == "unknown"), np.uint8)
     for k in range(first, first + 20):
         x, y, a = poses[k]
         sx, sy = (np.array([x, y]) - origin) * 20 + 128
@@ -91,19 +91,20 @@ def frames(data, first):
             break
         ds = ((path - path[-1]) ** 2).sum(1)
         ds[~inside] = -1
-        goal = path[np.argmax(ds)]
+        goal = path[7] if variant == "home" else path[np.argmax(ds)]
         yield int(path[-1] @ [1, W]), int(goal @ [1, W]), grid.copy()
 
 
-def prepare(site):
+def prepare(site, variant="main"):
     data = read(site)
     n = len(data[0])
     assert n >= 240
-    p = ROOT / (site + ".bin")
+    name = site if variant == "main" else site + "_" + variant
+    p = ROOT / (name + ".bin")
     counts = []
     with p.open("wb") as f:
         for first in np.linspace(0, n - 20, 12, dtype=int):
-            samples = list(frames(data, first))
+            samples = list(frames(data, first, variant))
             counts.append(len(samples))
             f.write(np.array([first, len(samples)], "<u4").tobytes())
             for src, dst, grid in samples:

@@ -9,3 +9,7 @@ Fixed main test: for A*, retaining 32-position words until a cell in their footp
 ## Questions beyond the main gate
 
 What headroom remains if every old word whose output still agrees could be recognized at no cost? What if only bits actually queried before expiry must agree? Measure these explicitly as post hoc offline bounds, not runnable policies. Stress time and space with small capacity and changed goal/unknown assumptions. Preserve the first results when exploring alternatives.
+
+## P2. Exploratory after P1
+
+Test signed bit repair, invalidating both signs per bit, whole-word invalidation and reset with equal mask capacity (16 KiB each). Signed clears validity on removals and grants blocked answers on insertions, in that order. Compare against scan, bit tests and counts. Preserve old timings. Use seven rotated runs. Profile the update separately outside these runs. Stress with a fixed goal at window record eight and alternatively all unknown cells blocked. Use all three evaluation sites. The pre-existing data are exploratory. A prediction of fewer full word builds is separate from timing. Timed region still starts with a supplied list of flips. Count the number of failed plans, including immediately blocked endpoints.
