@@ -1,0 +1,12 @@
+{
+  "episodes": 7800,
+  "ticks": 493502,
+  "distinct_states": 64156,
+  "ordered_values": 618358006,
+  "hashes": {
+    "episodes.csv": "92f0898b1ba4a0dfe40c23277fe06962facedbf614a0358ef49f1d2dacadd715",
+    "steps.csv.gz": "17e92dc47f800687e4720c9ead019c113b4f144743d6b50140851d9ebe55684e",
+    "summary.csv": "e44302c01a3275cf41254d42418f5a35dbe5357f5a9fb62fcfb9380c598aa2b9",
+    "tests.csv": "a6aa56df54e88c5ed7ce41d5fd77322a4c4532ee4ab285d5660dbd0c6fd34321"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "mujoco": "4.2.0",
+  "episodes": 1440,
+  "ticks": 93094,
+  "sha256": {
+    "episodes.csv": "e22785e07b63008a2b2a04b3abfdbba7cf7484db6e125d00544a5957355cf439",
+    "steps.csv.gz": "65ba8cd23379256ba59c55b24002dbc8fbdc87fcafa2b729eb233d72dfc093c1",
+    "summary.csv": "0b6fd92f5a8a1a65dc47583bd52d597010defd39c407a6b1a76b8dd14267af8c",
+    "tests.csv": "68ac9a51f74b907693435940a53c3fe1a8c0b327feb2c0c35dac7090d94f8b67"
+  }
+}
