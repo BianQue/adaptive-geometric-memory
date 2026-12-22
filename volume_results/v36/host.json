@@ -1,0 +1,10 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.12",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "logical": 32,
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "clock": "namespace(implementation='QueryPerformanceCounter()', monotonic=True, adjustable=False, resolution=1e-07)",
+  "revision": "693d1fcf3c82df545095e0eca1f4093dec00f0d9"
+}
