@@ -1,0 +1,4 @@
+mode,ticks,moves,before,after,success,timeout,max_moves
+local,1802,1746,56,0,6,2,100
+current,1865,1808,57,0,5,2,100
+envelope,3814,3814,0,0,64,0,74

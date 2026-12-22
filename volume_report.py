@@ -199,8 +199,11 @@ def followup_audit(out):
     import volume_empty
     import volume_fan
     import volume_frontier
+    import volume_gantry
+    import volume_gantry_verify
     import volume_partial
     import volume_repair
+    import volume_sweep
     import volume_versions
 
     volume_clock_check.summarize(ROOT / "clock", out / "latency")
@@ -214,12 +217,15 @@ def followup_audit(out):
         ("versions", volume_versions),
         ("camera", volume_camera),
         ("empty", volume_empty),
+        ("gantry", volume_gantry),
+        ("sweep", volume_sweep),
     ]:
         dest = out / name
         dest.mkdir()
         mod.summary(ROOT / name, dest)
     volume_frontier.check(ROOT / "commit", out / "commit")
     volume_conditions.check(out / "conditions")
+    volume_gantry_verify.audit(ROOT / "gantry", out / "gantry")
     for p in out.rglob("*.csv"):
         if p.parent.name in {
             "repair",
@@ -229,11 +235,13 @@ def followup_audit(out):
             "versions",
             "camera",
             "conditions",
+            "gantry",
+            "sweep",
             "empty",
             "latency",
         }:
             assert p.read_bytes() == (ROOT / p.relative_to(out)).read_bytes(), p
-    print("Verified V8–V15 archived tables, refresh masks and version accounting")
+    print("Verified V8–V17 archived tables, refresh masks and version accounting")
 
 
 def replay_new(out):
@@ -241,10 +249,13 @@ def replay_new(out):
     import volume_clock_check
     import volume_commit
     import volume_empty
+    import volume_gantry
+    import volume_gantry_verify
     import volume_partial
+    import volume_sweep
 
     volume_clock_check.replay(ROOT / "clock")
-    for name in ("commit", "partial", "versions", "camera", "empty"):
+    for name in ("commit", "partial", "versions", "camera", "empty", "gantry", "sweep"):
         dest = out / ("rerun-" + name)
         if name == "commit":
             volume_commit.run(dest)
@@ -252,6 +263,11 @@ def replay_new(out):
             volume_camera.run(dest)
         elif name == "empty":
             volume_empty.run(dest)
+        elif name == "gantry":
+            volume_gantry.run(dest)
+            volume_gantry_verify.audit(dest, dest)
+        elif name == "sweep":
+            volume_sweep.run(dest)
         else:
             volume_partial.run(dest, versions=name == "versions")
         for p in dest.iterdir():
@@ -262,7 +278,7 @@ def replay_new(out):
                 ), p
             else:
                 assert p.read_bytes() == archived.read_bytes(), p
-    print("Checked V8 delivery replay and regenerated V11–15 deterministic records")
+    print("Checked V8 delivery replay and regenerated V11–17 deterministic records")
 
 
 def replay(out):

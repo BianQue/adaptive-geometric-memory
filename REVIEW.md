@@ -101,3 +101,8 @@ The camera violates the V12 arrival assumption. The reviewer reported 1,091 and 
 ## V15 response and outstanding evidence
 
 After seeing V14, we classified the older matches: all 1,890 on the low-resolution matched paths returned the empty field. V15 changed both the charge and retention semantics. The paired high-resolution upper endpoint was zero, so the primary failed. A single shared constant plus one version is a required comparator. Empty recognition, validation, temporary arrays and sensor costs are not free in time. No outcome here demonstrates a platform advantage. The simulation supplies neither independent hardware deadlines nor the physical observations and contacts for new actions. The current manuscript is a mechanism and falsification report, not a recommendation to deploy two versions.
+
+
+## V16 and V17: changing the task
+
+A second simulator now supplies a different task and planner. The primary placement test failed on fresh layouts; reverse graph search validated every delivered step and checked the world before and after each action. All 54 unrestricted contacts occurred before an action. The V17 motion-envelope control removes the success floor by exploiting known travel limits and a guaranteed overhead route. This is not a learned representation, and the comparison cannot establish a memory advantage. These are author-side simulations. The external review still ends at V14. No hardware timing transfer or contact effect on a physical robot has been established. The recommendation to hold submission stands.
