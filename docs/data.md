@@ -1,6 +1,6 @@
 # Prepare the experiment data
 
-Run commands from the project root with Python 3.12 and assertions enabled. All `data/` paths below start at that root. Keep the archives compressed. The readers open them directly.
+Run commands from the project root with Python 3.12 and assertions enabled. Compressed input paths start at that root. Decoded arrays live in the printed Sampling workspace. Keep the archives compressed. The readers open them directly.
 
 | Experiment | External data | Other inputs |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Credit Jürgen Sturm, Nikolas Engelhard, Felix Endres, Wolfram Burgard, and Dani
 
 1. Take the first 401 depth PNGs in each Freiburg 1 recording by timestamp. Frame zero initializes the cache.
 2. Convert the [16-bit depth values](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_formats) to millimetres by integer division by five. Keep zero for missing depth.
-3. Split each 640 by 480 frame into 192 tiles of 40 by 40 pixels in row order. Each `data/v52/<scene>.npy` holds a `uint16` array of shape `(401, 192, 1600)`.
+3. Split each 640 by 480 frame into 192 tiles of 40 by 40 pixels in row order. In the Sampling workspace, each `data/v52/<scene>.npy` holds a `uint16` array of shape `(401, 192, 1600)`.
 
 The V52 `inputs.csv` records all 2,406 timestamps, member names, and PNG hashes. Preparation and audit compare these hashes with the earlier `motion_blocks`, `coverage_check`, and `voxel_service` input lists. Keep those lists with the results. You do not need the earlier recordings.
 

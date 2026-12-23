@@ -1,0 +1,42 @@
+{
+  "baseline": "0e922844e782621f624b8d4630b02acda053835a",
+  "commands": [
+    [
+      "v45.py",
+      "volume_results/v45"
+    ],
+    [
+      "v51.py",
+      "output/v51"
+    ],
+    [
+      "v51_check.py",
+      "output/v51"
+    ],
+    [
+      "v53.py",
+      "volume_results/v53",
+      "output/v53"
+    ],
+    [
+      "v42.py",
+      "volume_results/v42"
+    ],
+    [
+      "v42_audit.py",
+      "volume_results/v42"
+    ],
+    [
+      "decision_cost.py",
+      "output/decision_cost"
+    ]
+  ],
+  "packages": {
+    "numpy": "2.5.5",
+    "psutil": "7.2.2",
+    "scipy": "1.18.1"
+  },
+  "paper": "control",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.12 (main, Feb  3 2026, 22:54:57) [MSC v.1944 64 bit (AMD64)]"
+}

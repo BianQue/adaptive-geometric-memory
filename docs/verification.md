@@ -15,6 +15,12 @@ The reference run used a fresh Python 3.12.12 environment on Windows x86-64. The
 
 `reproduce` compares plain tables byte for byte. It compares NPZ contents by key, type and array value. An independent reconstruction can use different precision. The V50 audit reported one double precision near tie and a maximum loss difference of 0.00711 mm, below the [0.02 mm limit](../study/V50.md). This does not relax the exact array comparison.
 
+## Checks on the review copy
+
+A `git archive` export of `e4205af` contained 739 tracked files and no raw downloads, environment, or run directories. After extraction outside Git, the offline comparisons, all four [release tests](../tests/test_release.py), five PDF builds, and a full copy of the 706 historical files passed. The scripts in the export matched those used in the numerical runs. The offline tests reject a changed observation, missing recording, corrupt download and modified study source. The tests check local document paths, not the availability of external links.
+
+The three reference receipts above used the combined environment. Inference and Sampling ran in a separate candidate directory. The initial Control run used the main checkout with a fresh working directory. An automated reviewer repeated Control in a clean copy using [only NumPy, SciPy and psutil](receipts/control-minimal.json). All 13 regenerated files matched the first run byte for byte. As a separate dependency check, four fresh environments were installed from the per-task files with `uv`. All passed dependency resolution and compatibility checks. The Inference-only environment ran the full V50 saved-history audit. The separate Control and Sampling installations imported their experiment modules and checked their downloads. The paper-only installation rebuilt and compared all five PDFs. These checks do not claim four new end-to-end runs. The hosted CI jobs have not been executed as part of this local verification.
+
 ## Limits
 
 The six TUM archives came from verified local downloads. The new fetcher also retrieved the Bonn ZIP in an empty data directory. A new recording, a different CPU, or a different operating system can give different results. A replay of host timestamps does not demonstrate real-time performance on a new machine. The paper build reuses archived figures. Historical studies outside the table were integrity checked but not all rerun. The checks are internal software verification, not external human reproduction, hardware validation or journal acceptance.
