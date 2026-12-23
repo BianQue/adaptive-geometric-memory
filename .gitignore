@@ -1,7 +1,8 @@
 .venv/
 __pycache__/
-data/
 *.pyc
-rerun/
+.ruff_cache/
+/data/
+/rerun/
 /geometric-memory.zip
 /planner/target/

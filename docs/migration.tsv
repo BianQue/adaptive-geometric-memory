@@ -1,3 +1,4 @@
 ts	phase	decision	why	evidence	result
 2026-12-23T09:00:19+08:00	baseline	Pin every file in the original Git tree before moving it	Local checkouts had mixed newlines. Verify the committed bytes.	docs/baseline.sha256	706 files match 0e92284. All three numerical checks passed.
 2026-12-23T09:00:19+08:00	design	Keep one study tree with separate paper workflows	Script-relative imports and digests depend on the original layout.	0e92284:v50.py:90; 0e92284:v51_check.py:152	Use fresh working copies for all experiments.
+2026-12-23T09:02:25+08:00	migration	Relocate the original tree intact under study/	One archive keeps relative links, source hashes and prior results together.	git rev-parse HEAD:study; git rev-parse 0e92284^{tree}	Tree 02092846b3851a59fc5d3cbad1a2d8242b283057; all headline checks agree after relocation.

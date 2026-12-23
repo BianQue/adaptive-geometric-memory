@@ -1,9 +1,4 @@
 * text=auto eol=lf
 *.pdf binary
-*.gz binary
-expanded/** -text
-results/** -text
-robot_results/** -text
-
-upstream/feedforward/* -text -diff
 *.npz binary
+*.gz binary
