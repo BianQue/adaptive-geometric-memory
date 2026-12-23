@@ -1,0 +1,51 @@
+{
+  "baseline": "0e922844e782621f624b8d4630b02acda053835a",
+  "commands": [
+    [
+      "v52_inputs.py",
+      "freeze"
+    ],
+    [
+      "v52.py",
+      "output/v52"
+    ],
+    [
+      "v52_audit.py",
+      "output/v52"
+    ]
+  ],
+  "packages": {
+    "Jinja2": "3.1.6",
+    "MarkupSafe": "3.0.4",
+    "PyYAML": "6.0.5",
+    "certifi": "2026.11.20",
+    "charset-normalizer": "3.5.3",
+    "filelock": "4.7.0",
+    "flatbuffers": "26.12.11",
+    "fsspec": "2026.9.0",
+    "idna": "3.22",
+    "mpmath": "1.3.0",
+    "networkx": "3.7",
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "packaging": "26.4",
+    "pillow": "13.0.0",
+    "protobuf": "7.37.1",
+    "psutil": "7.2.2",
+    "pymupdf": "2.3",
+    "pymupdf4llm": "2.3",
+    "pymupdf_layout": "2.3",
+    "requests": "2.34.2",
+    "scipy": "1.18.1",
+    "setuptools": "84.2.1",
+    "sympy": "1.14.0",
+    "tabulate": "0.10.0",
+    "torch": "2.8.0+cpu",
+    "typing_extensions": "4.16.0",
+    "typst": "0.15.2",
+    "urllib3": "2.8.1"
+  },
+  "paper": "sampling",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.12 (main, Feb  3 2026, 22:54:57) [MSC v.1944 64 bit (AMD64)]"
+}

@@ -1,0 +1,13 @@
+numpy==2.5.5
+flatbuffers==26.12.11
+onnxruntime==1.32.0
+packaging==26.4
+protobuf==7.37.1
+pymupdf==2.3
+pymupdf-layout==2.3
+pymupdf4llm==2.3
+pyyaml==6.0.5
+tabulate==0.10.0
+typst==0.15.2
+networkx==3.7
+psutil==7.2.2
