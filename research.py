@@ -16,6 +16,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     for action, description in [
+        (
+            "manuscript",
+            "Build the revised manuscript in a fresh directory and check the released PDF",
+        ),
+        ("revision", "Rerun the new protocols and compare all evidence tables"),
         ("check", "Verify the archive and recompute headline comparisons offline"),
         ("build", "Compile papers and compare each page with the archived PDFs"),
         ("reproduce", "Regenerate core study results and run independent audits"),
@@ -39,6 +44,14 @@ def main():
     for paper in PAPERS if args.paper == "all" else [args.paper]:
         if args.command == "check":
             headlines.check(paper, RESULTS)
+        elif args.command == "manuscript":
+            from research_tools.typeset import manuscript
+
+            manuscript(paper)
+        elif args.command == "revision":
+            from research_tools.revision import reproduce
+
+            reproduce(paper, files)
         elif args.command == "fetch":
             prepare_data(paper, fetch=True)
         elif args.command == "build":

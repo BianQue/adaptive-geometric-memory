@@ -1,19 +1,23 @@
 # Which observations should train a depth sampler?
 
+[Read the revised PDF](paper.pdf). From the repository root, run `python research.py revision sampling` to regenerate all revised evidence and `python research.py manuscript sampling` to compare the rendered article. See the [setup and data requirements](../../../docs/revisions.md).
+
 [Paper source](paper.typ) · [Protocol](protocol.md) · [Paired results](results/units.csv)
 
-Random labels improved one-step decisions on every recorded history. The average advantage reversed when each model controlled its own cache. The prespecified joint test on fresh simulated episodes failed. In the persistent regime the matched 95% interval extended to −.000837, short of the required −.001 margin. See Tables 2 and 3 for both comparisons.
+Random labels improved one-step decisions on every recording after averaging over shared histories. The advantage reversed on four of the six recordings and on average when each model controlled its own cache. The prespecified joint test on fresh simulated episodes failed. In the persistent regime the matched 95% interval extended to −.000837, short of the required −.001 margin. See Tables 2 and 3 for both comparisons.
 
 ## Reproduce the evidence
 
 Run from the repository root. The run used CPython 3.12.12, NumPy 2.5.5 and SciPy 1.18.1. The build used Python Typst 0.15.2. The scripts use three CPU workers. Enable Python assertions. Exact ranking traces can depend on the numerical libraries and platform when scores nearly tie.
 
-The replay needs six decoded arrays at `data/v52/{xyz,rpy,360,desk2,floor,room}.npy`. Both scripts verify their array bytes against the [V52 manifest](../../../study/volume_results/v52/archives.json). If you have the arrays, skip the preparation commands. Otherwise follow the repository's [data instructions](../../../docs/data.md) for access and install its data dependencies including Pillow and requests. These commands use the V52 decoder with the existing input lock and write data under the repository root:
+For a clean checkout, install the [sampling dependencies](../../../environments/sampling.txt) and follow the [data instructions](../../../docs/data.md). The replay verifies the six TUM archives, decodes the tiles in an isolated directory and checks each array against the [V52 manifest](../../../study/volume_results/v52/archives.json).
 
 ```sh
 python research.py fetch sampling
-python -c "from pathlib import Path; import study.v52_inputs as v; v.LOCK=Path('study/volume_results/v52'); v.freeze()"
+python research.py revision sampling
 ```
+
+For direct use of the scripts below, the decoded arrays must already be at `data/v52/{xyz,rpy,360,desk2,floor,room}.npy`.
 
 Pass a **new** output directory to the runner. It refuses to overwrite existing evidence. The auditor can also check the included directory directly.
 
@@ -41,3 +45,5 @@ Each row pairs all policies on one recording and action stream or one simulated 
 | `trace` | SHA-256 of ordered single-byte indices at each step for A, R, S, greedy, cycle, matched R and S, then pure R, S and A. |
 
 The audit imports no runner functions. It regenerates worlds, reconstructs each cache using last-read indices, maps missing depths to a sentinel, and uses a padded grid for neighbours. It requires the complete seed roster, exact decision digests and metric agreement within `1e-12`. It prints the paired contrasts, wins, leave-one-recording-out ranges and episode intervals. A deliberate change to `match_r` in the last null episode was rejected. The independent replay shares the same numerical solve and random number library, so it cannot detect every common modeling error.
+
+After scoring, the integration pass bound local loop variables explicitly and standardized Python formatting. The original protocol commit retains the initial implementation. The checks compare regenerated evidence to the original tables.

@@ -1,5 +1,7 @@
 # Reproduce the core results
 
+This guide covers the archived experiments. For the new manuscripts and experiments, use the [revision workflow](revisions.md) after the installation step below.
+
 Run these commands at the top of a checkout or an extracted source bundle. Start with `python research.py check all`. Expect `706 study files match 0e92284` followed by four comparisons. A successful check of a negative result means the recorded comparison agrees, not that the hypothesis passed.
 
 ## Install one environment

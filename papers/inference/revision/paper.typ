@@ -128,6 +128,30 @@ Reanalysis of 64 existing reservoir pursuit streams (V41) gave sham-adjusted gai
 In eight fresh neural fits with a recursive least-squares update (V46), all four contrasts were positive in every block of 32 trials. Slow and fast gains over freezing averaged 3.94 and 4.10 mm, or 4.98 and 5.13 mm above sham. Yet a fixed neural prior failed the all-recording criterion on four TUM RGB-D depth histories [6] under artificial playback changes (V49). The source clock advanced 50 or 150 ms per tick against a 100 ms sham. Omitting #text(style: "italic")[walking_xyz] moved both mean interactions below zero (−0.33 and −1.44 mm). Recorded depth was also the scoring signal. These data provide neither a physical intervention nor an independent hardware replication.
 
 #pagebreak()
+== Does matching matter at the same distribution of label ages?
+
+The recent-window policy changes both the age and the identity of the selected label. To distinguish matching from the schedule of ages, we reuse the 20 previously studied pursuit blocks. This is a secondary intervention on known inputs, with a local comparison rule recorded before the new scores (9cd19fb). Only the written comparison was committed before scoring. The executable followed the results. We do not refit these networks.
+
+Index the 64 streams of a block by $i$. At time $t$, let $s_i(t)$ be the endpoint selected by its own nearest rule. In a rotated branch, stream $i$ uses its own input and label at $s_((i+j) mod 64)(t)$ for $j$ in $\{1,17,32\}$. Each donor supplies only an index. Every label has matured. The assignment is a permutation at each tick, so even the empirical distribution of complete age schedules is identical. The cart cannot affect its target stream, which makes the paired replay possible.
+
+Let $Y$ be mean loss across the three rotations. Every branch starts from the same stream-specific state at tick 64. Each active branch uses one update per tick. On the same streams and scale,
+$ G = L - N = underbrace(L - Y, T) + underbrace(Y - N, M). $
+$T$ compares borrowing a schedule with taking the latest example. $M$ measures the advantage of using one's own schedule over borrowing one.
+
+#tab((1.4fr, .8fr, .8fr, 1.55fr, 1fr),
+  [Target], [$T$], [$M$], [Block range of $M$], [$M>0$],
+  [Sham],[+0.79],[+0.14],[−1.79 to 3.67],[9/20],
+  [Half slow],[+0.81],[+0.98],[−0.66 to 2.38],[17/20],
+  [Full slow],[−3.08],[+1.22],[0.34 to 1.99],[20/20],
+  [Half fast],[−1.70],[−0.76],[−2.68 to 1.60],[5/20],
+  [Full fast],[−2.46],[−0.54],[−2.64 to 2.07],[4/20])
+#caption[*Matched label ages in pursuit.* Values in mm. Rotations share the same 20 training blocks. Self and latest replay differed from the archived per-stream losses by at most 0.00711 mm.]
+
+*The joint matching test failed.* We required positive $M$ under sham and both full changes, testing each by a one-sided exact sign test over blocks with Bonferroni correction for three tests. Only full slowdown passed (adjusted $p = 0.00000286$). There, matching regained 1.22 mm against a borrowed schedule but still fell 1.86 mm short of latest. The small mean under sham does not establish equivalence.
+
+Matching here includes dependence on the recipient's past, its gradients and the way a sequence of examples trains its model. A negative $T$ cannot be attributed to label age alone. Applying the same intervention when actions determine what the buffer contains would change its interpretation.
+
+#pagebreak()
 = Transfer to a plant that supplies its own labels
 
 We committed the hover protocol and programs locally before scoring, after seeing pursuit. The target is a fixed altitude in open air. Unlike the pursuit cart, a controller here determines both the input and the noise scale of its next training example. The forecast network is replaced by an affine model so that an obsolete label admits an exact correction. This tests transfer of a prediction about sample choice across tasks and learners, not reuse of a trained policy.
@@ -217,7 +241,7 @@ Pursuit and hover agree on the two large shifts. Only hover supports the stronge
 The block tests describe new calibration and trial draws from these generators. They do not sample architectures, independently selected tasks or aircraft. Detection, latency and physical safety remain open. A useful next test would randomize the onset and allow an unprivileged learner to estimate a correction, then measure the price of false alarms under sham. For the present evidence the defensible claim is narrower. Continuing to learn can reduce control error while an unrestricted similarity search makes poor use of the available updates.
 
 #heading(numbering: none, level: 2)[Evidence and reproducibility]
-The local design lock was #raw("3afebcb"). It was not externally registered. There were no changes to the protocol after scoring. Regeneration matched the archived evidence byte for byte. A separate scalar implementation checked the first trial of every block across all 25 branches. Maximum loss disagreement was below $10^(-7)$ mm. The accompanying archive provides seeds, code, trial outcomes, block contrasts, tests and the earlier study identifiers.
+The hover design lock was #raw("3afebcb"). It was not externally registered. There were no changes to the protocol after scoring. Regeneration matched the archived evidence byte for byte. A separate scalar implementation checked the first trial of every block across all 25 branches. Maximum loss disagreement was below $10^(-7)$ mm. The accompanying archive provides seeds, code, trial outcomes, block contrasts, tests and the earlier study identifiers.
 
 #heading(numbering: none, level: 2)[References]
 #set text(size: 9.2pt)

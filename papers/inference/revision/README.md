@@ -1,5 +1,7 @@
 # When similar inputs carry obsolete labels
 
+[Read the revised PDF](paper.pdf). From the repository root, run `python research.py revision inference` to regenerate all revised evidence and `python research.py manuscript inference` to compare the rendered article. See the [setup and data requirements](../../../docs/revisions.md).
+
 [Manuscript](paper.typ) · [Local protocol](protocol.md) · [All estimates and decisions](results/tests.csv)
 
 In simulated hover, unrestricted nearest retrieval lost ground against the latest mature label when thrust efficiency changed. Both full declines exceeded their paired half declines in all 24 independent blocks. The nearest rule already lost in sham by 7.68 mm, so the planned reversal claim failed. Nearest still beat freezing by 236.34 mm after the full decrease and 114.45 mm after the full increase. These are effects on mean absolute height error under a scheduled intervention. The oracle knows the true increment. Its benefit does not establish how to infer that increment in flight.
@@ -29,3 +31,5 @@ python -B -c "import typst; typst.compile('papers/inference/revision/paper.typ',
 Prior evidence came from base `fed5bce8b851a6264a90a64b0c7990a66ce540fa`. The first local commit of the [protocol](protocol.md), [runner](run.py) and [audit](audit.py) was `3afebcba67ad7936d56543860fd1791c7307b33c`, before scoring. This was not an external preregistration. There were no scoring deviations, skipped trials, pilot draws, replacements or changes to the locked programs. The first output is archived here. A second run in a fresh directory matched all four files byte for byte. The maximum scalar discrepancy was 1.14 × 10⁻¹³ mm. The audit rejected a separate copy with one loss increased by 1 mm.
 
 Figure 1 reads the earlier [V50 tests](../../../study/volume_results/v50/tests.csv) alongside the new results. Table 1 reports the same prior study. The historical context uses [V41 scales](../../../study/volume_results/v41/effects.csv), [V46 refits](../../../study/volume_results/v46/tests.csv), [V49 depth histories](../../../study/volume_results/v49/effects.csv) and [recording omissions](../../../study/volume_results/depth_influence/omitted.csv). These are prior findings with their own decision rules. No prior observations enter the new tests. See the [original study guide](../README.md) for the historical reproduction commands.
+
+After scoring, the integration pass bound local loop variables explicitly and standardized Python formatting. The original protocol commit retains the initial implementation. The checks compare regenerated evidence to the original tables.

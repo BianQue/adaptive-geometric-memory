@@ -1,5 +1,9 @@
 # When computation and motion interact
 
+[Revised manuscript](revision/paper.pdf) · [New experiments](revision/README.md) · [Review record](../../docs/revisions.md)
+
+The guide below describes the archived study at `0e92284`.
+
 [Main paper](../../study/control.pdf) and [supplement with the study map and timing stages](../../study/control_supplement.pdf)
 
 A missed command makes the robot repeat its previous command. That changes its next view and the work needed to update the map. The paper tests three distinct outcomes: which positions remain reachable, when a complete reply arrives, and how much clear distance the issued action gives up.

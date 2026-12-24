@@ -1,6 +1,8 @@
 # Reachability with retained repairs and bounded disturbance memory
 
-[Manuscript](paper.typ) ? [Local protocol](protocol.md) ? [Decisions](decisions.tsv) ? [Results](results/summary.csv)
+[Read the revised PDF](paper.pdf). From the repository root, run `python research.py revision control` to regenerate all revised evidence and `python research.py manuscript control` to compare the rendered article. See the [setup and data requirements](../../../docs/revisions.md).
+
+[Manuscript](paper.typ) | [Local protocol](protocol.md) | [Decisions](decisions.tsv) | [Results](results/summary.csv)
 
 Depth two contained all exact states on 208 post-action layers. It met both prespecified targets in **three of six** new primary cases. The cold periodic ring had no extra position to remove. On both new grids, distinguishing two recent disturbance choices cut false alarms but processed more source records than exact propagation. No method is uniformly preferable on these measures.
 
@@ -33,3 +35,7 @@ The solver and protocol were committed locally at `564975617c47b1018b69e05d5983c
 ## Retrospective context
 
 The manuscript reads its new tables and grid chart from the committed summary. Historical comparisons are descriptive and use the original archives. The [V7](../../../study/volume_results/transition/summary.csv) and [V11](../../../study/volume_results/commit/summary.csv) rows give contacts and realized misses by assignment. See [V42](../../../study/volume_results/v42/summary.csv) for `all,vary,commit,4` and [decision cost](../../../study/volume_results/decision_cost/regret.csv) for `commit,4,sent`. In [V53](../../../study/volume_results/v53/ticks.csv), sum `builds` by radius on `mode=commit` and `tick>0`. Each radius has 790 such rows of 16 tiles. Across all rows, `rollback` sums to zero. These comparisons do not validate the finite model for physical motion.
+
+After scoring, the integration pass bound local loop variables explicitly and standardized Python formatting. The original protocol commit retains the initial implementation. The checks compare regenerated evidence to the original tables.
+
+The [protocol](protocol.md) records a post-scoring correction of lost superscripts. Refer to the executable at `5649756` for the original grid expressions.

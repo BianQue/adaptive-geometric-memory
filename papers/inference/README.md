@@ -1,5 +1,9 @@
 # Does online adaptation actually help?
 
+[Revised manuscript](revision/paper.pdf) · [New experiments](revision/README.md) · [Review record](../../docs/revisions.md)
+
+The guide below describes the archived study at `0e92284`.
+
 [Main paper](../../study/inference.pdf) and [supplement with the study index](../../study/inference_supplement.pdf)
 
 Freezing stops parameter updates after a shared history. Both controllers still observe, update their state, and replan. The sham repeats the comparison without changing the dynamics. Subtracting the sham gain asks how much the shift changes the value of updating. The experiment fixes the switch time, so it does not test change detection.

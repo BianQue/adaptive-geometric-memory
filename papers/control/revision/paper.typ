@@ -18,7 +18,7 @@
 #let note(body) = block(width: 100%, inset: (x: 11pt, y: 7pt), stroke: (left: 1.6pt + ink), fill: rgb("f1f6f7"), body)
 #align(center)[#text(size: 21pt, weight: "bold", fill: ink)[Reachability with retained repairs and bounded disturbance memory]]
 #v(3pt)
-*Abstract.* When a command arrives only after a cache update completes, motion can change the next delivery decision. Replaying the delivery sequence of an undisturbed trajectory can then exclude reachable positions. We derive an outer approximation for a finite controller that repairs a prefix of mismatches and retains partial writes. It groups cache products by position, held command and the last $k$ disturbance choices. We prove nested containment, establish strict separation at every depth and identify when the approximation is exact. Exhaustive propagation on eleven finite cases checks 136,596 reachable state occurrences. On two new grids, retaining two choices reduced excess position counts from 767 to 25 and from 1,070 to 52. Both refinements processed more records than exact propagation. One new ring had no position error to remove. The joint precision and record target held in only three of six primary cases. We trace a remaining false alarm to a repairable cache assembled from incompatible histories. The bounds concern discrete states under specified service rules.
+*Abstract.* When a command arrives only after a cache update completes, motion can change the next delivery decision. Replaying the delivery sequence of an undisturbed trajectory can then exclude reachable positions. We derive an outer approximation for a finite controller that repairs a prefix of mismatches and retains partial writes. It groups cache products by position, held command and the last $k$ disturbance choices. We prove nested containment, construct a general finite system separating each pair of adjacent depths and identify when the approximation is exact. Exhaustive propagation on eleven finite cases checks 136,596 reachable state occurrences. On two new grids, retaining two choices reduced excess position counts from 767 to 25 and from 1,070 to 52. Both refinements processed more records than exact propagation. One new ring had no position error to remove. The joint precision and record target held in only three of six primary cases. We trace a remaining false alarm to a repairable cache assembled from incompatible histories. The bounds concern discrete states under specified service rules.
 
 = How can a map change a reachable set?
 
@@ -104,7 +104,7 @@ For $N$ positions, $H$ held commands and at most $E$ disturbance options per tic
 #pagebreak()
 = Finite experiments
 
-The four earlier cases were known at design time. We committed the new solver and English protocol locally at `5649756` before scoring. This was not an external preregistration. The primary cohort consists of three new conditions, each run cold and warm. A separate saturation control makes the nominal mask exact by design. We enumerate every allowed disturbance sequence through forward state merging. The cases share rules and layouts. They are fixed comparisons, not independent samples.
+The local lock (5649756) included the solver. Its text lost the superscript twos in both grid formulas. The corrected protocol follows the committed code. The four earlier cases were known at design time. We committed the new solver and English protocol locally at `5649756` before scoring. This was not an external preregistration. The primary cohort consists of three new conditions, each run cold and warm. A separate saturation control makes the nominal mask exact by design. We enumerate every allowed disturbance sequence through forward state merging. The cases share rules and layouts. They are fixed comparisons, not independent samples.
 
 #figure(tab(7, ([Case], [Domain], [Slots], [$b$], [Ticks], [Opportunities], [Words]),
  [Rings 2, 3, 4], [17], [9], [2, 3, 4], [16], [every 4], [81 each],
@@ -194,7 +194,7 @@ Two post-lock tests probe the derivation separately from the primary experiment.
 
 = What transfers to other workloads?
 
-The following existing studies motivate the model and limit its interpretation. They use different update semantics. We report them separately because none tests the coverage theorem in a physical system.
+The following studies motivate the model and limit its interpretation. They use different update semantics. We report them separately because none tests the coverage theorem in a physical system.
 
 == Scheduled perturbations change the amount of work
 
@@ -210,9 +210,28 @@ A simulated controller steered through moving gates using a local map. Six sched
 The contrasts estimate total effects of assigned schedules within each simulation policy. Realized losses, exposure before termination and later views can all change. The reversal under rollback does not identify a spacing effect at equal loss counts. Conditioning on observed misses would select states downstream of the intervention.
 
 #pagebreak()
+== Service after a warm start
+
+The original laser replay (V42) uses 32 angular sectors, a rotating service budget of 6, 9, 7 and 10 repairs, and a steering query over the six central sectors. A cold start can conceal an important distinction. After the first successful update, four admissions cannot overwhelm a service budget of at least six. Every changed slot is repaired on the next call. The cache is then complete again, so induction rules out further losses. To expose a real difference between the write rules we intervene once on admission, keeping service fixed.
+
+We return to the same 75 windows. We initialize the map and held direction from scan zero, without charging this setup. Each 16-scan window supplies 15 scored demands. Admit four consecutive sectors on each demand, reversing the sweep in odd windows. On tick 4, replace this admission by a single refresh of all 32 inputs. Then return to the original sweep without shifting its clock. The sham omits that refresh. Repair dirty slots in increasing order. Retain the work within budget or discard the entire failed attempt. Repeat the held direction whenever the full map is unavailable. All arms see the same recorded scans.
+
+A return by delay $j$ is guaranteed under retention once $sum_(i=4)^(4+j) b_i >= 32+4j$. Each earlier miss spent its entire budget on distinct outstanding work or work dirtied again within the four admissions. Thus the deadline in repair units survives the warm start. It gives no such cumulative credit under rollback.
+
+#figure(tab(6, ([Site], [Pairs], [Misses R / D], [Loss R / D], [Better], [Worse]),
+ [fr079], [236], [979 / 2,832], [24,306 / 26,088], [107], [61],
+ [Intel], [44], [183 / 528], [5,608 / 5,732], [20], [16],
+ [MIT], [20], [82 / 240], [1,708 / 1,636], [6], [10]),
+ caption: [R retains partial repairs. D discards them. Loss sums deficits in clear prefix in 5 cm bins over all demands. Better and worse count paired schedules by loss under R. The other pairs tie. Each window has four service rotations.])
+
+All sham replies arrived. In the burst conditions every retention run returned within five ticks, below the worst sufficient bound of seven. No rollback run returned during the 12 remaining demands including the burst. This last observation is censored. It says nothing about recovery beyond the window.
+
+Only the written rule for this secondary replay was committed before scoring (9cd19fb). The executable followed the results. The rule required fewer misses and strictly lower aggregate geometric loss at every site. It failed on MIT. There retention cost 72 more bins over 300 demands, or 1.2 cm per demand. The largest increase on a single schedule was 70 bins at Intel. With only five MIT windows, this is a counterexample to the stated criterion, not an estimate of a site effect. Rebuilding just the six queried profiles always fits and attains zero loss by construction. That narrower output cannot answer other map queries. The injected burst is a controlled stress, not a measured arrival rate or a hardware overrun.
+
+#pagebreak()
 == A first delivery does not imply a fresh decision
 
-A recorded scan replay (V42) starts with 32 cold sector profiles. At width four, after the initial observation at most four sectors receive new observations per tick. Each miss commits repairs up to that tick's budget. For a rotation of the repeating budgets $(6,9,7,10)$, a sufficient first delivery index is the earliest $j$ such that
+The original scan replay (V42) starts with 32 cold sector profiles. At width four, after the initial observation at most four sectors receive new observations per tick. Each miss commits repairs up to that tick's budget. For a rotation of the repeating budgets $(6,9,7,10)$, a sufficient first delivery index is the earliest $j$ such that
 $ sum_(i=0)^j b_i >= 32 + 4 j. $
 If every update through $j$ missed, each would have used its whole budget, yet at most the right side could have become dirty. A strict positive residual would be impossible. The four rotations give 7, 6, 7 and 6. This is a cold-start bound for width four under this admission and commit rule.
 

@@ -1,5 +1,9 @@
 # Selective feedback and exploration in depth sampling
 
+[Revised manuscript](revision/paper.pdf) · [New experiments](revision/README.md) · [Review record](../../docs/revisions.md)
+
+The guide below describes the archived study at `0e92284`.
+
 [Technical report](../../study/sampling.pdf)
 
 Does random feedback improve reconstruction when each policy can read only 24 of 192 depth tiles per frame? Table 2 shows an advantage with extra labels. Table 3 tests whether it survives a fixed budget. Lower loss is better. The scorer caps absolute error at 500 mm and divides by 500. A validity mismatch costs one, and two missing values cost zero.

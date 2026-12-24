@@ -2,7 +2,25 @@
 
 What changes when a robot keeps information from an earlier decision? These studies isolate three choices: which example updates a predictor, which map updates survive a missed command, and which image regions provide the next training labels.
 
-## Read the studies
+## Read the revised manuscripts
+
+| Manuscript | What the experiment separates | Evidence and rerun instructions |
+| --- | --- | --- |
+| [Inference: When similar inputs carry obsolete labels](papers/inference/revision/paper.pdf) | A retrieval rule can beat frozen weights yet lose to the latest label. | [Hover](papers/inference/revision/README.md) and [matched label ages](papers/inference/yoked/README.md) |
+| [Control: Reachability with retained repairs and bounded disturbance memory](papers/control/revision/paper.pdf) | Remembering two disturbances can tighten a position bound while increasing the record count beyond exact enumeration. | [Containment](papers/control/revision/README.md) and [warm-start recovery](papers/control/recovery/README.md) |
+| [Sampling: Which observations should train a depth sampler?](papers/sampling/revision/paper.pdf) | A better decision on a common cache need not improve the history a policy creates. | [Paired policies and selective labels](papers/sampling/revision/README.md) |
+
+See the [review record](docs/revisions.md) for the decision rules, failed hypotheses and limits of each claim. Use the [environment setup](docs/reproduction.md) with Python 3.12. To replay only one study, replace `all` by `inference`, `control` or `sampling`. Inference needs no download.
+
+```sh
+python research.py fetch all
+python research.py revision all
+python research.py manuscript all
+```
+
+## Archived studies at 0e92284
+
+The commands `check`, `reproduce` and `build` below refer to the original studies. The revised articles draw on their evidence and introduce new protocols. Each has its own data and verification path.
 
 | Research question | Manuscript | Follow the evidence |
 | --- | --- | --- |
