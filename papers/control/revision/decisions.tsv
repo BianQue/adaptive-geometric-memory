@@ -1,2 +1,5 @@
 ts	phase	decision	why	evidence	result
 2026-12-24T14:50:58.4275281+08:00	design	Fix both suffix depths and targets	Bound memory and test the cost of fewer errors	protocol.md	unscored
+2026-12-24T15:00:57.2721877+08:00	score	Keep all locked cases	Report a zero denominator and record failures	results/summary.csv	3 of 6 meet both targets
+2026-12-24T15:00:57.2787638+08:00	audit	Rebuild states under all reachable suffixes	Check containment independently of the saved word	audit.py	208 layers matched and three corruptions rejected
+2026-12-24T15:00:57.2807159+08:00	post-lock	Test conditional hulls and strict separation	Expose errors hidden by position counts	falsify.py	203672 transfer inputs and depths 0 through 8 verified
