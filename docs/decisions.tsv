@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-24T14:51:56+08:00	frame	Preserve the archived experiments. Add a separate revision per paper.	Compare each claim to the unchanged evidence.	fed5bce8b851a6264a90a64b0c7990a66ce540fa	706 files matched and the study tree equalled 0e92284
+2026-12-24T14:51:56+08:00	design	Require paired transfer, containment and observation-budget checks.	New experiments must distinguish a competing explanation.	docs/revision-plan.md	open
+2026-12-24T14:51:56+08:00	recovery	Start with a warm cache and inject one burst.	Width four cannot miss again after a complete delivery.	papers/control/recovery/protocol.md	open
