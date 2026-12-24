@@ -1,0 +1,2 @@
+ts	phase	decision	why	evidence	result
+2026-12-24T14:50:58.4275281+08:00	design	Fix both suffix depths and targets	Bound memory and test the cost of fewer errors	protocol.md	unscored

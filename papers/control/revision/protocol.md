@@ -1,0 +1,22 @@
+# Local design lock for disturbance memory
+
+This is a local, prospective specification for the new cases, not an external preregistration. V51 results were visible before design. Base fed5bce8b851a6264a90a64b0c7990a66ce540fa. Commit this file with the solver before scoring. Keep the audit separate. Retain every case, threshold failure and post-lock correction. No training, sampling or timing.
+
+## Fixed experiment
+
+Each tick observes at the current position, repairs the first b mismatches, retains those writes, sends the fresh plan iff complete, and otherwise repeats the held action. Apply the action and then a disturbance, wrapping positions. Store the action itself. Start at the origin stopped. Cold means all tags empty. Warm means the complete time-zero view installed before tick zero, with no motion or prior update charged. A shock opportunity includes zero and every unit axial step. Else only zero is possible. Propagate all combinations. No path constraints. Enumerate states forward with exact duplicate elimination.
+
+* Repeat V51 ring2, ring3, ring4 and grid unmodified. Check archived layer fingerprints for all four legacy methods. Ring length 17, offsets -4 through 4, static marks 1,4,5,9,13 plus (2t+3) mod 17, increasing order, 16 ticks, b=2,3,4. Grid 61 by 59, radius 3 square, 28 ticks, b=14. Opportunities every fourth tick starting at zero, cold.
+* Add two cold/warm pairs on a new length-23 ring. Use offsets -5 through 5, static marks 0,3,6,7,12,16,18,22 plus (5t+2) mod 23. Reverse order when x+t is odd. Use 18 ticks, b=3, opportunities every second tick (R) or at ticks 0 through 8 only (B). The burst tests forgetting before a long deterministic tail.
+* Add a cold/warm pair on a 31 by 29 grid (G). Use radius 2, b=8, 21 ticks and opportunities every third tick starting at zero. Static marks satisfy (3x?+5xy+2y?+11x+7y) mod 41 < 13. Add the wrapped point (3t+7,5t+4). Both grids use row order reversed at odd x+y+t. The old grid uses (x?+7xy+3y?+17x+31y) mod 37 < 8 plus (2t+3,3t+1). Coordinates wrap before lookup.
+* Add the warm R schedule with b=11 as a saturation control (S). Every update must deliver. No lift in position precision is possible. Include it outside the six primary cases.
+
+Choose the direction with the fewest marks strictly ahead, breaking ties east, south, west, north, omitting vertical directions on rings. South increases y. One budget unit repairs one slot.
+
+## Contrasts and thresholds
+
+Compare exact, forced nominal (precompute delivery on the zero path, force only that bit, keep local repair and planning), blind (allow either bit, lift by all ternary caches), V51 box, and boxes indexed by the last k=1,2 disturbance choices at opportunities, including zero. Do not shift history on deterministic ticks. Append after service. Merge by coordinate union only at identical time, position, held action and suffix. Forget suffixes for scoring. Count the union of overlapping products exactly, never their sum.
+
+For every post-action layer, test every reachable full triple directly against every outer method. Require zero omissions, every fine box contained in its projected parent, and all box keys projected into blind. Any violation invalidates the corresponding claim. Require a second implementation to reconstruct layer records, metrics and representative discrepancies. Reject missing, altered or extra evidence. Include a corruption test. Keep a concrete disturbance prefix for the first nominal position omission per case and the first extra position and first spurious full state per method where present.
+
+For positions, position/action pairs and full triples, report exact totals and set differences both ways, summed over layers. Each singleton query counts once per tick. Missing means a false exclusion, extra a false alarm. No probabilities. Primary precision target for k=2 is at least 50% fewer extra position-ticks than the one-box method in EACH of the six new nonsaturated cases. A zero denominator is uninformative and cannot pass. Separate economy target: strictly fewer source records than exact in each such case. Also report the conjunction. Record k=1, legacy, saturation, precision failures, nominal errors and blind comparisons regardless of outcome. Report peak post-action records and total input records separately. One record means one stored triple, pair or labelled product. Exclude nominal schedule generation and scoring from propagation counts. No inference to bytes, runtime, continuous trajectories, physical safety or other worlds.
